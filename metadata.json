@@ -1,0 +1,6 @@
+{
+  "name": "Money Online",
+  "description": "پلاتفۆرمی سیگناڵ و ڕووکاری بازرگانی Money Online - Premium Trading Signals & Earnings Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
