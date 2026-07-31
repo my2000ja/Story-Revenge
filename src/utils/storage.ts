@@ -327,6 +327,47 @@ export const deleteUserApi = async (userKey: string): Promise<boolean> => {
   }
 };
 
+export const deleteAllUsersApi = async (scope: 'all' | 'logged' | 'banned' = 'all'): Promise<boolean> => {
+  const keysToRemove: string[] = [];
+  const now = Date.now();
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('user_')) {
+      if (scope === 'all') {
+        keysToRemove.push(key);
+      } else {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const u: User = JSON.parse(raw);
+            const isOnline = (now - (u.lastActive || 0)) <= 3 * 60 * 1000;
+            if (scope === 'logged' && (u.isLoggedIn || u.lastLoginAt || isOnline)) {
+              keysToRemove.push(key);
+            } else if (scope === 'banned' && u.isBanned) {
+              keysToRemove.push(key);
+            }
+          }
+        } catch {
+          keysToRemove.push(key);
+        }
+      }
+    }
+  }
+
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+  try {
+    const res = await fetch(`/api/users?scope=${scope}`, {
+      method: 'DELETE'
+    });
+    return res.ok;
+  } catch (err) {
+    console.error('Failed to delete all users on server', err);
+    return false;
+  }
+};
+
 export const pingVisitorOnServer = async (payload: {
   userKey?: string;
   userName?: string;

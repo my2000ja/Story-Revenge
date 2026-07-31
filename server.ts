@@ -132,7 +132,7 @@ async function startServer() {
     res.json({ success: true, user: db.users[key] });
   });
 
-  // DELETE USER
+  // DELETE SINGLE USER
   app.delete("/api/users/:key", (req, res) => {
     const key = req.params.key;
     if (db.users[key]) {
@@ -142,6 +142,37 @@ async function startServer() {
     } else {
       res.status(404).json({ error: "User not found" });
     }
+  });
+
+  // DELETE ALL OR BULK USERS
+  app.delete("/api/users", (req, res) => {
+    const scope = (req.query.scope as string) || "all";
+    let deletedCount = 0;
+    const now = Date.now();
+
+    if (scope === "logged") {
+      Object.keys(db.users).forEach((key) => {
+        const u = db.users[key];
+        const isOnline = (now - (u.lastActive || 0)) <= 3 * 60 * 1000;
+        if (u.isLoggedIn || u.lastLoginAt || isOnline) {
+          delete db.users[key];
+          deletedCount++;
+        }
+      });
+    } else if (scope === "banned") {
+      Object.keys(db.users).forEach((key) => {
+        if (db.users[key].isBanned) {
+          delete db.users[key];
+          deletedCount++;
+        }
+      });
+    } else {
+      deletedCount = Object.keys(db.users).length;
+      db.users = {};
+    }
+
+    saveDB();
+    res.json({ success: true, scope, deletedCount, remainingUsers: Object.keys(db.users).length });
   });
 
   // VISITOR / ONLINE TRACKING

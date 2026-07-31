@@ -25,7 +25,8 @@ import {
   pingVisitorOnServer,
   fetchVisitorsFromServer,
   clearVisitorsOnServer,
-  deleteUserApi
+  deleteUserApi,
+  deleteAllUsersApi
 } from './utils/storage';
 import { Header } from './components/Header';
 import { LandingPage } from './components/LandingPage';
@@ -429,6 +430,18 @@ export default function App() {
     await syncWithServer();
   };
 
+  const handleDeleteAllUsers = async (scope: 'all' | 'logged' | 'banned' = 'all') => {
+    await deleteAllUsersApi(scope);
+    if (scope === 'all' || scope === 'logged') {
+      setCurrentUserKeyState(null);
+      setUserData(null);
+      setCurrentUserKey(null);
+    }
+    await syncWithServer();
+    const label = scope === 'logged' ? 'سەرجەم بەکارهێنەرانی داخلبوو' : scope === 'banned' ? 'سەرجەم بەکارهێنەرانی باندکراو' : 'سەرجەم بەکارهێنەرانی پلاتفۆرم';
+    showToast(`${label} بەسەرکەوتوویی حەذفکران!`, 'success');
+  };
+
   const handleCreateUser = async (newUserKey: string, newUser: User) => {
     await saveUserData(newUserKey, newUser);
     await syncWithServer();
@@ -554,6 +567,7 @@ export default function App() {
             onRejectRequest={handleRejectRequest}
             onUpdateUser={handleUpdateUser}
             onDeleteUser={handleDeleteUser}
+            onDeleteAllUsers={handleDeleteAllUsers}
             onCreateUser={handleCreateUser}
             onAddSignal={handleAddSignal}
             onUpdateSignalStatus={handleUpdateSignalStatus}

@@ -35,6 +35,7 @@ interface AdminPanelProps {
   onRejectRequest: (requestId: number) => void;
   onUpdateUser: (userKey: string, updatedUser: User) => void;
   onDeleteUser?: (userKey: string) => void;
+  onDeleteAllUsers?: (scope: 'all' | 'logged' | 'banned') => void;
   onCreateUser?: (newUserKey: string, newUser: User) => void;
   onAddSignal: (newSignal: TradingSignal) => void;
   onUpdateSignalStatus: (signalId: string, newStatus: TradingSignal['status']) => void;
@@ -54,6 +55,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onRejectRequest,
   onUpdateUser,
   onDeleteUser,
+  onDeleteAllUsers,
   onCreateUser,
   onAddSignal,
   onUpdateSignalStatus,
@@ -63,6 +65,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   showToast
 }) => {
   const [activeTab, setActiveTab] = useState<'visitors' | 'requests' | 'users' | 'settings'>('visitors');
+
+  // Modal confirmation for bulk user deletion
+  const [confirmDeleteScope, setConfirmDeleteScope] = useState<'all' | 'logged' | 'banned' | null>(null);
 
   // Search and Filter States
   const [visitorSearch, setVisitorSearch] = useState('');
@@ -412,11 +417,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono bg-red-950/80 text-white px-3 py-1 rounded-lg border border-red-600/60 font-bold flex items-center gap-1.5 shadow">
                 <span className="h-2 w-2 rounded-full bg-red-500 animate-ping"></span>
                 <span>{online30MinVisitors.length} ئەکتیڤ ئۆنلاین</span>
               </span>
+
+              {onDeleteAllUsers && (
+                <button
+                  onClick={() => setConfirmDeleteScope('logged')}
+                  className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow flex items-center gap-1 border border-red-400"
+                  title="سڕینەوەی گشتی سەرجەم بەکارهێنەرانی داخلبوو"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>سڕینەوەی داخلبووان</span>
+                </button>
+              )}
 
               {onClearVisitors && visitors.length > 0 && (
                 <button
@@ -799,13 +815,37 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <span>لیستی سەرجەم بەکارهێنەرانی تۆمارکراو ({allUsers.length})</span>
             </h3>
 
-            <button
-              onClick={() => setIsCreatingUser(!isCreatingUser)}
-              className="bg-red-600 hover:bg-red-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>{isCreatingUser ? 'داخستنی فۆرم' : 'زیادکردنی بەکارهێنەر'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {onDeleteAllUsers && allUsers.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    onClick={() => setConfirmDeleteScope('logged')}
+                    className="bg-red-950 hover:bg-red-900 text-red-200 border border-red-800 font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1 shadow transition-all cursor-pointer"
+                    title="سڕینەوەی گشتی تەنها ئەم بەکارهێنەرانەی داخلبوون"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    <span>سڕینەوەی داخلبووان ({allUsers.filter((u) => u.data.isLoggedIn || u.data.lastLoginAt).length})</span>
+                  </button>
+
+                  <button
+                    onClick={() => setConfirmDeleteScope('all')}
+                    className="bg-red-600 hover:bg-red-500 text-white font-black py-1.5 px-3 rounded-lg text-xs flex items-center gap-1 shadow transition-all cursor-pointer border border-red-400"
+                    title="سڕینەوەی گشتی سەرجەم بەکارهێنەران لە داتابەیس"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-white" />
+                    <span>سڕینەوەی گشتی (Delete All)</span>
+                  </button>
+                </div>
+              )}
+
+              <button
+                onClick={() => setIsCreatingUser(!isCreatingUser)}
+                className="bg-red-700 hover:bg-red-600 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>{isCreatingUser ? 'داخستنی فۆرم' : 'زیادکردنی بەکارهێنەر'}</span>
+              </button>
+            </div>
           </div>
 
           {/* Form to Create New User */}
@@ -1384,6 +1424,56 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               پاشەکەوتکردنی ڕێکخستنەکان
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Confirmation Modal for Bulk Deletion */}
+      {confirmDeleteScope && (
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0f0407] border-2 border-red-600 rounded-2xl p-6 max-w-md w-full space-y-4 text-center shadow-2xl shadow-red-950/80 animate-in fade-in zoom-in duration-150">
+            <div className="w-16 h-16 bg-red-600/20 border-2 border-red-500 rounded-full flex items-center justify-center mx-auto text-red-500 animate-pulse">
+              <Trash2 className="w-8 h-8" />
+            </div>
+
+            <h3 className="text-lg font-black text-white">
+              ⚠️ ئاگاداری زۆر گرنگ - سڕینەوەی گشتی
+            </h3>
+
+            <div className="text-xs text-zinc-300 leading-relaxed font-sans space-y-2">
+              <p>
+                {confirmDeleteScope === 'logged' && 'ئایا بەڕاستی دڵنیایت لە سڕینەوەی سەرجەم بەکارهێنەرانی داخلبوو (Logged-in Users)؟'}
+                {confirmDeleteScope === 'banned' && 'ئایا بەڕاستی دڵنیایت لە سڕینەوەی سەرجەم بەکارهێنەرانی باندکراو؟'}
+                {confirmDeleteScope === 'all' && 'ئایا بەڕاستی دڵنیایت لە سڕینەوەی گشتی و سەرجەم بەکارهێنەرانی تۆمارکراو لە سیستەمەکەدا؟'}
+              </p>
+              <p className="text-red-400 font-bold bg-red-950/50 p-2.5 rounded-lg border border-red-800/80">
+                🚨 ئەم کردارە ڕاستەوخۆ هەموو حسابەکان لە داتابەیسی سێرڤەر و لاپەڕەی مۆبایلەکان دەسڕێتەوە و ناگەڕێتەوە!
+              </p>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onDeleteAllUsers && confirmDeleteScope) {
+                    onDeleteAllUsers(confirmDeleteScope);
+                  }
+                  setConfirmDeleteScope(null);
+                }}
+                className="flex-1 bg-red-600 hover:bg-red-500 text-white font-black py-2.5 px-4 rounded-xl text-xs shadow-lg transition-all cursor-pointer border border-red-400 flex items-center justify-center gap-1.5"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>بەڵێ، گشتی بسڕەوە</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteScope(null)}
+                className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold py-2.5 px-4 rounded-xl text-xs transition-all cursor-pointer border border-zinc-700"
+              >
+                پاشگەزبوونەوە
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
