@@ -300,6 +300,11 @@ export default function App() {
   const handleSubmitWithdrawRequest = (fibNumber: string, amount: number) => {
     if (!currentUserKey || !userData) return;
 
+    if (amount > 1000) {
+      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دینارە (1,000 IQD)!', 'error');
+      return;
+    }
+
     // Deduct user balance immediately
     const updatedUser: User = {
       ...userData,

@@ -234,8 +234,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       showToast('تکایە بڕی پارە بەدروستی بنووسە!', 'error');
       return;
     }
-    if (amt < 50000) {
-      showToast('کەمترین بڕی پارە ڕاکێشان ٥۰,۰۰۰ دینارە (50,000 IQD)!', 'error');
+    if (amt > 1000) {
+      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دینارە (1,000 IQD)! لەوە زیاتر ناکێشرێتەوە.', 'error');
       return;
     }
     if (amt > user.balance) {
@@ -656,14 +656,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 بڕی پارە بە دیناری عێراقی (IQD)
               </label>
               <span className="text-[10px] font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                کەمترین بڕ: 50,000 IQD
+                بەرزترین بڕ: 1,000 IQD
               </span>
             </div>
             <input
               type="number"
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
-              placeholder="کەمترین بڕ: 50000 دینار"
+              placeholder="بەرزترین بڕ: 1000 دینار"
               className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 px-3.5 py-2 rounded-lg text-xs outline-none focus:border-indigo-500 transition-all font-mono"
             />
           </div>
