@@ -301,14 +301,32 @@ export default function App() {
     if (!currentUserKey || !userData) return;
 
     if (amount > 1000) {
-      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دینارە (1,000 IQD)!', 'error');
+      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دۆلارە ($1,000)!', 'error');
       return;
     }
 
-    // Deduct user balance immediately
+    // Check weekly withdrawal count limit (max 5 per week)
+    const now = Date.now();
+    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+    let currentWeeklyCount = userData.weeklyWithdrawalCount || 0;
+    let resetTime = userData.weeklyWithdrawalResetTime || (now + ONE_WEEK_MS);
+
+    if (now >= resetTime) {
+      currentWeeklyCount = 0;
+      resetTime = now + ONE_WEEK_MS;
+    }
+
+    if (currentWeeklyCount >= 5) {
+      showToast('سنوورداری ڕاکێشانەوە: تەنها ٥ جار ڕێگەپێدراوە لە هەفتەیەکدا! لە هەفتەی تازە دەتوانیت دیسان پارە بکێشیتەوە.', 'error');
+      return;
+    }
+
+    // Deduct user balance immediately and update weekly withdrawal stats
     const updatedUser: User = {
       ...userData,
-      balance: userData.balance - amount
+      balance: userData.balance - amount,
+      weeklyWithdrawalCount: currentWeeklyCount + 1,
+      weeklyWithdrawalResetTime: resetTime
     };
     setUserData(updatedUser);
     saveUserData(currentUserKey, updatedUser);

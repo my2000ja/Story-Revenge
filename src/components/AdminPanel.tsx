@@ -359,9 +359,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="flex items-center justify-center gap-1 mb-1">
             <DollarSign className="w-4 h-4 text-emerald-400 animate-pulse group-hover:scale-125 transition-transform" />
           </div>
-          <div className="text-emerald-400/90 text-[10px] font-mono font-bold uppercase tracking-tight">باڵانسی ئەدمین (زەرەری یاری)</div>
+          <div className="text-emerald-400/90 text-[10px] font-mono font-bold uppercase tracking-tight">باڵانسی ئەدمین ($ زەرەری یاری)</div>
           <div className="text-base sm:text-lg font-mono font-black text-white drop-shadow">
-            {(settings.adminVaultBalance || 0).toLocaleString()}
+            ${(settings.adminVaultBalance || 0).toLocaleString()}
           </div>
         </div>
       </div>

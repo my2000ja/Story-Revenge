@@ -249,7 +249,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
           <div className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight transition-all duration-300">
             {formatKurdishNum(totalWithdrawn)}+
           </div>
-          <div className="text-xs sm:text-sm text-emerald-400 mt-1 font-bold">IQD پارەی ڕاکێشراو</div>
+          <div className="text-xs sm:text-sm text-emerald-400 mt-1 font-bold">دۆلار ($) پارەی ڕاکێشراو</div>
         </div>
       </div>
 
@@ -306,7 +306,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="text-emerald-400 font-mono font-black">{w.amount.toLocaleString()} IQD</span>
+                      <span className="text-emerald-400 font-mono font-black">{w.amount.toLocaleString()} $</span>
                       <span className="text-[10px] text-zinc-500 font-mono">({w.date})</span>
                     </div>
                     <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 border border-emerald-800/50 px-2 py-0.5 rounded-full">
@@ -333,7 +333,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
                     </div>
                     <div className="text-xs text-emerald-400 font-mono mt-1 flex items-center gap-2">
                       <span>بڕی داواکراو:</span>
-                      <strong className="text-white text-base font-black">{realWithdrawals[activeProofIndex].amount.toLocaleString()} IQD</strong>
+                      <strong className="text-white text-base font-black">{realWithdrawals[activeProofIndex].amount.toLocaleString()} $</strong>
                     </div>
                   </div>
                 </div>
@@ -366,7 +366,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
                     <div className={`w-2 h-2 rounded-full ${idx === activeProofIndex ? 'bg-emerald-400 animate-ping' : 'bg-emerald-600'}`} />
                     <span className="font-semibold">{w.userName}</span>
                   </div>
-                  <span className="font-mono text-emerald-400 font-bold">{w.amount.toLocaleString()} IQD</span>
+                  <span className="font-mono text-emerald-400 font-bold">{w.amount.toLocaleString()} $</span>
                 </div>
               ))}
             </div>

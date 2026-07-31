@@ -54,8 +54,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   onRequestAuth
 }) => {
   const [activeGame, setActiveGame] = useState<'wheel' | 'coin' | 'dice' | 'card' | 'roulette' | 'plinko' | 'crash' | 'slot' | 'trading'>('trading');
-  const [betAmount, setBetAmount] = useState<number>(1000);
-  const [customBetInput, setCustomBetInput] = useState<string>('1000');
+  const [betAmount, setBetAmount] = useState<number>(10);
+  const [customBetInput, setCustomBetInput] = useState<string>('10');
   const [isSpinning, setIsSpinning] = useState(false);
   const [wheelRotation, setWheelRotation] = useState(0);
   const [wheelSpinsCount, setWheelSpinsCount] = useState<number>(0);
@@ -153,8 +153,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     newRevealed.add(tileIdx);
     setRevealedTiles(newRevealed);
 
-    // 99% chance to convert tile to mine for loss
-    if (Math.random() < 0.99 && !mineLocations.has(tileIdx)) {
+    // 40% chance to hit mine on tile pick
+    if (Math.random() < 0.40 && !mineLocations.has(tileIdx)) {
       mineLocations.add(tileIdx);
     }
 
@@ -179,7 +179,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
         setLastMinesStatus('win');
 
         finalizeGameResult('یاریی ڕوومانە (Mines)', mult, betAmount);
-        showToast(`🎉 پیرۆزە! هەموو سندوقە سەلامەتەکانت کردەوە! (+${Math.floor(betAmount * mult - betAmount).toLocaleString()} IQD)`, 'success');
+        showToast(`🎉 پیرۆزە! هەموو سندوقە سەلامەتەکانت کردەوە! (+${Math.floor(betAmount * mult - betAmount).toLocaleString()} $)`, 'success');
       }
     }
   };
@@ -196,10 +196,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setLastMinesStatus('win');
 
     finalizeGameResult('یاریی ڕوومانە (Mines)', mult, betAmount);
-    showToast(`💰 وەرگرتنەوەی قازانج: +${Math.floor(betAmount * mult - betAmount).toLocaleString()} IQD (${mult.toFixed(2)}x)`, 'success');
+    showToast(`💰 وەرگرتنەوەی قازانج: +${Math.floor(betAmount * mult - betAmount).toLocaleString()} $ (${mult.toFixed(2)}x)`, 'success');
   };
 
-  const presetBets = [500, 1000, 2000, 3000, 5000, 10000];
+  const presetBets = [1, 2, 5, 10, 25, 50, 100];
 
   const handleBetChange = (amount: number) => {
     setBetAmount(amount);
@@ -210,14 +210,14 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setCustomBetInput(val);
     const num = parseInt(val, 10);
     if (!isNaN(num)) {
-      setBetAmount(Math.min(15000, Math.max(500, num)));
+      setBetAmount(Math.min(1000, Math.max(1, num)));
     }
   };
 
   // Validate balance before playing
   const validatePlay = (): boolean => {
-    if (betAmount < 500) {
-      showToast('کەمترین بڕی پارە بۆ یاریکردن ٥٠٠ IQD ـە!', 'error');
+    if (betAmount < 1) {
+      showToast('کەمترین بڕی پارە بۆ یاریکردن $1 ـە!', 'error');
       return false;
     }
     if (user.balance < betAmount) {
@@ -234,7 +234,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     multiplier: number,
     bet: number
   ) => {
-    const MAX_PROFIT_CAP = 25000; // Profit cap strictly below 30,000 IQD
+    const MAX_PROFIT_CAP = 2000; // Profit cap strictly below $2,000 USD
 
     let rawWinAmount = Math.floor(bet * multiplier);
     let rawProfit = rawWinAmount - bet;
@@ -267,10 +267,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     }
 
     const detailText = isWin
-      ? `گرەو: ${bet.toLocaleString()} IQD | قازانج: +${profit.toLocaleString()} IQD (ضڕب ${multiplier}x)`
+      ? `گرەو: ${bet.toLocaleString()} $ | قازانج: +${profit.toLocaleString()} $ (ضڕب ${multiplier}x)`
       : profit === 0
-      ? `گرەو: ${bet.toLocaleString()} IQD | گەڕانەوەی پارەکەت (1x)`
-      : `گرەو: ${bet.toLocaleString()} IQD | زەرەر: -${Math.abs(profit).toLocaleString()} IQD`;
+      ? `گرەو: ${bet.toLocaleString()} $ | گەڕانەوەی پارەکەت (1x)`
+      : `گرەو: ${bet.toLocaleString()} $ | زەرەر: -${Math.abs(profit).toLocaleString()} $`;
 
     if (userKey) {
       addActivityLog(userKey, {
@@ -289,9 +289,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     });
 
     if (isWin) {
-      showToast(`پیرۆزە! +${profit.toLocaleString()} IQD قازانجم کرد (${multiplier}x)`, 'success');
+      showToast(`پیرۆزە! +${profit.toLocaleString()} $ قازانجم کرد (${multiplier}x)`, 'success');
     } else if (profit === 0) {
-      showToast(`پارەکەت گەڕایەوە (${bet.toLocaleString()} IQD)`, 'info');
+      showToast(`پارەکەت گەڕایەوە (${bet.toLocaleString()} $)`, 'info');
     } else {
       const lossAmount = Math.abs(profit);
       if (onRecordGameLoss) {
@@ -303,7 +303,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           body: JSON.stringify({ amount: lossAmount })
         }).catch(err => console.error('Vault add error:', err));
       }
-      showToast(`بەداخەوە! -${lossAmount.toLocaleString()} IQD زەرەرت کرد`, 'error');
+      showToast(`بەداخەوە! -${lossAmount.toLocaleString()} $ زەرەرت کرد`, 'error');
     }
   };
 
@@ -330,13 +330,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     let randomIndex: number;
     const rand = Math.random();
 
-    // 1% Profit Win Rate / 99% Loss Rate
-    if (rand < 0.01) {
-      // 1% chance of profit win (1.5x, 2x, 3x, 5x)
+    // 60% Profit Win Rate / 40% Loss Rate
+    if (rand < 0.60) {
+      // 60% chance of profit win (1.5x, 2x, 3x, 5x)
       const profitSegments = [2, 3, 5, 7];
       randomIndex = profitSegments[Math.floor(Math.random() * profitSegments.length)];
     } else {
-      // 99% Loss / Partial (0x, 0.5x)
+      // 40% Loss / Partial (0x, 0.5x)
       const lossSegments = [0, 1, 4];
       randomIndex = lossSegments[Math.floor(Math.random() * lossSegments.length)];
     }
@@ -372,8 +372,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       let isWin = false;
       let mult = 0;
 
-      // 1% Profit Win (2x) / 99% Complete Loss (0x)
-      if (rand < 0.01) {
+      // 60% Profit Win (2x) / 40% Complete Loss (0x)
+      if (rand < 0.60) {
         isWin = true;
         mult = 2;
       } else {
@@ -405,8 +405,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       const rand = Math.random();
       let mult = 0;
 
-      // 1% Profit Win / 99% Complete Loss (0x)
-      if (rand < 0.01) {
+      // 60% Profit Win / 40% Complete Loss (0x)
+      if (rand < 0.60) {
         mult = diceChoice === 'six' ? 5 : 1.8;
         if (diceChoice === 'high') finalValue = Math.floor(Math.random() * 3) + 4;
         else if (diceChoice === 'low') finalValue = Math.floor(Math.random() * 3) + 1;
@@ -441,8 +441,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     const rand = Math.random();
     let pickedMult = 0;
 
-    // 1% Profit Win / 99% Complete Loss (0x)
-    if (rand < 0.01) {
+    // 60% Profit Win / 40% Complete Loss (0x)
+    if (rand < 0.60) {
       const winPool = [1.5, 2, 3, 5];
       pickedMult = winPool[Math.floor(Math.random() * winPool.length)];
     } else {
@@ -466,8 +466,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setPlinkoSlot(null);
     setGameResult(null);
 
-    const isWinPlinko = Math.random() < 0.01;
-    const finalSlot = isWinPlinko ? (Math.random() < 0.5 ? 0 : 8) : 4;
+    const isWinPlinko = Math.random() < 0.60;
+    const finalSlot = isWinPlinko ? [0, 1, 7, 8][Math.floor(Math.random() * 4)] : [3, 4, 5][Math.floor(Math.random() * 3)];
     const path = [0, 0.5, 0, -0.5, 0, 0.5, 0, -0.5, finalSlot - 4];
 
     setPlinkoBallPath(path);
@@ -506,10 +506,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
     const rand = Math.random();
     let target = 1.01;
-    if (rand < 0.01) {
-      target = 2.0 + Math.random() * 4.0;
+    if (rand < 0.60) {
+      target = 1.8 + Math.random() * 3.2;
     } else {
-      target = 1.01 + Math.random() * 0.03;
+      target = 1.01 + Math.random() * 0.05;
     }
 
     let current = 1.00;
@@ -532,7 +532,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setCrashState('cashed_out');
     const finalMult = crashMult;
     finalizeGameResult('ڕاکێتی خێرا (Crash)', finalMult, betAmount);
-    showToast(`💰 وەرگرتنەوەی قازانج: +${Math.floor(betAmount * finalMult - betAmount).toLocaleString()} IQD (${finalMult.toFixed(2)}x)`, 'success');
+    showToast(`💰 وەرگرتنەوەی قازانج: +${Math.floor(betAmount * finalMult - betAmount).toLocaleString()} $ (${finalMult.toFixed(2)}x)`, 'success');
   };
 
   // 8. SLOT MACHINE LOGIC (سڵۆت ماچین)
@@ -590,7 +590,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </h2>
               <span className="bg-gradient-to-r from-amber-500 to-rose-500 text-zinc-950 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow flex items-center gap-1">
                 <Flame className="w-3 h-3 text-zinc-950 fill-zinc-950" />
-                <span>کەمترین بڕ: ٥٠٠ IQD</span>
+                <span>کەمترین بڕ: $1</span>
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-1">
@@ -615,15 +615,15 @@ export const GamesHub: React.FC<GamesHubProps> = ({
         <div className="flex items-center justify-between text-xs font-bold">
           <span className="text-zinc-300 flex items-center gap-1.5">
             <CircleDollarSign className="w-4 h-4 text-amber-400" />
-            <span>دیاریکردنی بڕی گرەو (کەمترین بڕ ٥٠٠ IQD):</span>
+            <span>دیاریکردنی بڕی گرەو (کەمترین بڕ $1):</span>
           </span>
           <span className="text-amber-400 font-mono text-sm">
-            {betAmount.toLocaleString()} IQD
+            {betAmount.toLocaleString()} $
           </span>
         </div>
 
         {/* Preset Buttons */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-7 gap-2">
           {presetBets.map((amt) => (
             <button
               key={amt}
@@ -634,7 +634,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   : 'bg-[#121215] text-zinc-300 border-[#27272a] hover:border-amber-500/50'
               }`}
             >
-              {amt.toLocaleString()} IQD
+              ${amt.toLocaleString()}
             </button>
           ))}
         </div>
@@ -958,7 +958,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               }`}
             >
               <RefreshCw className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
-              <span>{isSpinning ? 'خولانەوەی چەرخ...' : `سوڕاندنەوەی چەرخ (${betAmount.toLocaleString()} IQD)`}</span>
+              <span>{isSpinning ? 'خولانەوەی چەرخ...' : `سوڕاندنەوەی چەرخ (${betAmount.toLocaleString()} $)`}</span>
             </button>
           </div>
         )}
@@ -1013,7 +1013,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               }`}
             >
               <CircleDollarSign className={`w-5 h-5 ${coinFlipping ? 'animate-spin' : ''}`} />
-              <span>{coinFlipping ? 'فڕێدانی دراو...' : `هەڵدانی دراو (${betAmount.toLocaleString()} IQD)`}</span>
+              <span>{coinFlipping ? 'فڕێدانی دراو...' : `هەڵدانی دراو (${betAmount.toLocaleString()} $)`}</span>
             </button>
           </div>
         )}
@@ -1080,7 +1080,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               }`}
             >
               <Dices className={`w-5 h-5 ${diceRolling ? 'animate-spin' : ''}`} />
-              <span>{diceRolling ? 'خولانەوەی زار...' : `فڕێدانی زار (${betAmount.toLocaleString()} IQD)`}</span>
+              <span>{diceRolling ? 'خولانەوەی زار...' : `فڕێدانی زار (${betAmount.toLocaleString()} $)`}</span>
             </button>
           </div>
         )}
@@ -1207,7 +1207,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 <div className="bg-[#0d0e15] border border-indigo-500/40 rounded-xl p-2">
                   <span className="text-[10px] text-zinc-400 block font-sans font-bold">قازانجی ڕاستەوخۆ</span>
                   <span className="text-indigo-300 font-bold">
-                    +{(Math.floor(betAmount * calculateMinesMultiplier(mineCount, revealedTiles.size)) - betAmount).toLocaleString()} IQD
+                    +{(Math.floor(betAmount * calculateMinesMultiplier(mineCount, revealedTiles.size)) - betAmount).toLocaleString()} $
                   </span>
                 </div>
               </div>
@@ -1278,7 +1278,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:opacity-95 text-white border-2 border-rose-400 shadow-[0_0_25px_rgba(225,29,72,0.5)] active:scale-95"
                 >
                   <Crosshair className="w-5 h-5" />
-                  <span>دەستپێکردنی یاری ({betAmount.toLocaleString()} IQD)</span>
+                  <span>دەستپێکردنی یاری ({betAmount.toLocaleString()} $)</span>
                 </button>
               ) : (
                 <button
@@ -1295,7 +1295,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                     <span>وەرگرتنەوەی قازانج (Cash Out)</span>
                   </span>
                   <span className="text-xs font-mono font-normal opacity-90">
-                    +{Math.max(0, Math.floor(betAmount * calculateMinesMultiplier(mineCount, revealedTiles.size)) - betAmount).toLocaleString()} IQD ({calculateMinesMultiplier(mineCount, revealedTiles.size).toFixed(2)}x)
+                    +{Math.max(0, Math.floor(betAmount * calculateMinesMultiplier(mineCount, revealedTiles.size)) - betAmount).toLocaleString()} $ ({calculateMinesMultiplier(mineCount, revealedTiles.size).toFixed(2)}x)
                   </span>
                 </button>
               )}
@@ -1469,7 +1469,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <span>
                 {plinkoDropping
                   ? 'تۆپەکە لە ڕێگادایە...'
-                  : `فڕێدانی تۆپ (${betAmount.toLocaleString()} IQD)`}
+                  : `فڕێدانی تۆپ (${betAmount.toLocaleString()} $)`}
               </span>
             </button>
           </div>
@@ -1534,7 +1534,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 >
                   <span className="text-base font-bold">💰 وەرگرتنەوەی قازانج (Cash Out)</span>
                   <span className="text-xs font-mono font-normal opacity-90">
-                    +{Math.floor(betAmount * crashMult - betAmount).toLocaleString()} IQD ({crashMult.toFixed(2)}x)
+                    +{Math.floor(betAmount * crashMult - betAmount).toLocaleString()} $ ({crashMult.toFixed(2)}x)
                   </span>
                 </button>
               ) : (
@@ -1543,7 +1543,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:opacity-95 text-white border-2 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.5)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <TrendingUp className="w-5 h-5 text-amber-300" />
-                  <span>دەستپێکردنی ڕاکێت ({betAmount.toLocaleString()} IQD)</span>
+                  <span>دەستپێکردنی ڕاکێت ({betAmount.toLocaleString()} $)</span>
                 </button>
               )}
             </div>
@@ -1599,7 +1599,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               }`}
             >
               <Trophy className="w-5 h-5 text-zinc-950 fill-zinc-950" />
-              <span>سوڕاندنی چەرخی سڵۆت ({betAmount.toLocaleString()} IQD)</span>
+              <span>سوڕاندنی چەرخی سڵۆت ({betAmount.toLocaleString()} $)</span>
             </button>
           </div>
         )}
@@ -1624,13 +1624,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   ئەنجامی {gameResult.gameName}: {gameResult.isWin ? 'سەرکەوتوو (قازانج)' : gameResult.profit === 0 ? 'یەکسان' : 'دۆڕاو (زەرەر)'}
                 </span>
                 <span className="text-[11px] opacity-90">
-                  ضڕب: {gameResult.multiplier}x | بڕی بردنەوە: {gameResult.winAmount.toLocaleString()} IQD
+                  ضڕب: {gameResult.multiplier}x | بڕی بردنەوە: {gameResult.winAmount.toLocaleString()} $
                 </span>
               </div>
             </div>
 
             <div className="text-left font-black text-base sm:text-lg shrink-0">
-              {gameResult.profit >= 0 ? `+${gameResult.profit.toLocaleString()} IQD` : `${gameResult.profit.toLocaleString()} IQD`}
+              {gameResult.profit >= 0 ? `+${gameResult.profit.toLocaleString()} $` : `${gameResult.profit.toLocaleString()} $`}
             </div>
           </div>
         )}

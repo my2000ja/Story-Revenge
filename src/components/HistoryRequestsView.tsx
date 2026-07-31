@@ -69,7 +69,7 @@ export const HistoryRequestsView: React.FC<HistoryRequestsViewProps> = ({ reques
                 <div className="flex items-center gap-3 mr-auto">
                   <div className="text-left">
                     <div className="font-mono font-bold text-zinc-200 text-xs">
-                      {req.amount.toLocaleString()} IQD
+                      {req.amount.toLocaleString()} $
                     </div>
                   </div>
 

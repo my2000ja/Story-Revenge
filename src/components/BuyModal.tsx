@@ -92,7 +92,7 @@ export const BuyModal: React.FC<BuyModalProps> = ({
             </div>
             <div className="text-left">
               <span className="text-[10px] text-zinc-400 block">بڕی پارەی پێویست:</span>
-              <span className="font-mono font-black text-emerald-400 text-base">{price.toLocaleString()} IQD</span>
+              <span className="font-mono font-black text-emerald-400 text-base">{price.toLocaleString()} $</span>
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export const BuyModal: React.FC<BuyModalProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 bg-[#12221b] px-2.5 py-1 rounded-md border border-emerald-500/10">
                   <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold flex items-center justify-center">٣</span>
-                  <span>بڕی <strong className="text-emerald-400 font-mono">{price.toLocaleString()} IQD</strong> بنێرە</span>
+                  <span>بڕی <strong className="text-emerald-400 font-mono">{price.toLocaleString()} $</strong> بنێرە</span>
                 </div>
                 <div className="flex items-center gap-1.5 bg-[#12221b] px-2.5 py-1 rounded-md border border-emerald-500/10">
                   <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold flex items-center justify-center">٤</span>
@@ -224,7 +224,7 @@ export const BuyModal: React.FC<BuyModalProps> = ({
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">تێچووی گشتی:</span>
-              <span className="font-bold text-amber-400">{price.toLocaleString()} IQD</span>
+              <span className="font-bold text-amber-400">{price.toLocaleString()} $</span>
             </div>
           </div>
 

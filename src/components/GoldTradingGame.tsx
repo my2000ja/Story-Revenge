@@ -189,8 +189,8 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
       return;
     }
 
-    if (betAmount < 500) {
-      showToast('کەمترین بڕی پارە بۆ ترەیدکردن ٥٠٠ IQD ـە!', 'error');
+    if (betAmount < 1) {
+      showToast('کەمترین بڕی پارە بۆ ترەیدکردن $1 ـە!', 'error');
       return;
     }
 
@@ -210,7 +210,7 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
     });
 
     const actionText = type === 'BUY' ? 'کڕین (BUY 📈)' : 'فرۆشتن (SELL 📉)';
-    showToast(`🚀 ترەیدکرا: ${actionText} لە نرخی $${currentPrice.toFixed(2)} بە بڕی ${betAmount.toLocaleString()} IQD`, 'info');
+    showToast(`🚀 ترەیدکرا: ${actionText} لە نرخی $${currentPrice.toFixed(2)} بە بڕی ${betAmount.toLocaleString()} $`, 'info');
   };
 
   // Settlement Function
@@ -246,21 +246,21 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
     setTradeHistory((prev) => [historyItem, ...prev.slice(0, 9)]);
 
     if (isWin) {
-      showToast(`🎉 پیرۆزە! ترەیدەکەت سەرکەوتوو بوو! +${amount.toLocaleString()} IQD`, 'success');
+      showToast(`🎉 پیرۆزە! ترەیدەکەت سەرکەوتوو بوو! +${amount.toLocaleString()} $`, 'success');
     } else {
-      showToast(`❌ بەداخەوە! ترەیدەکەت سەرکەوتوو نەبوو -${amount.toLocaleString()} IQD`, 'error');
+      showToast(`❌ بەداخەوە! ترەیدەکەت سەرکەوتوو نەبوو -${amount.toLocaleString()} $`, 'error');
     }
   };
 
   const handleCustomBet = (val: string) => {
     setCustomBetInput(val);
     const num = parseInt(val, 10);
-    if (!isNaN(num) && num >= 500) {
+    if (!isNaN(num) && num >= 1) {
       onBetChange(num);
     }
   };
 
-  const presetBets = [500, 1000, 2500, 5000, 10000, 25000, 50000];
+  const presetBets = [1, 2, 5, 10, 25, 50, 100];
 
   // SVG Chart Dimensions & Helpers
   const chartHeight = 220;
@@ -320,11 +320,11 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
             </div>
           </div>
 
-          {/* IQD Equivalent */}
+          {/* Gold Price Display */}
           <div className="bg-[#18181c] border border-amber-500/20 px-3 py-1.5 rounded-xl text-left hidden sm:block">
-            <span className="text-[10px] text-zinc-400 block font-mono">نرخی زێڕ بە دینار (IQD/oz)</span>
+            <span className="text-[10px] text-zinc-400 block font-mono">نرخی زێڕ (USD/oz)</span>
             <span className="text-sm font-mono font-bold text-amber-300">
-              {Math.floor(currentPrice * 1460).toLocaleString()} IQD
+              ${currentPrice.toFixed(2)} USD
             </span>
           </div>
 
@@ -411,7 +411,7 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
                   نرخی چوونەژوورەوە: <span className="font-mono text-amber-300">${activeTrade.entryPrice.toFixed(2)}</span>
                 </span>
                 <span className="text-[11px] text-zinc-400">
-                  بڕ: <span className="font-mono text-emerald-400">{activeTrade.amount.toLocaleString()} IQD</span>
+                  بڕ: <span className="font-mono text-emerald-400">{activeTrade.amount.toLocaleString()} $</span>
                 </span>
               </div>
             </div>
@@ -605,15 +605,15 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
 
       {/* 3. Trade Betting & Controls Panel */}
       <div className="bg-[#0e0e12] border border-amber-500/30 rounded-2xl p-4 shadow-2xl space-y-4">
-        {/* Quick Amount Selector starting at 500 IQD */}
+        {/* Quick Amount Selector starting at $1 */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold">
             <span className="text-zinc-300 flex items-center gap-1.5">
               <CircleDollarSign className="w-4 h-4 text-amber-400" />
-              <span>دیاریکردنی بڕی پارەی ترەید (کەمترین بڕ ٥٠٠ IQD):</span>
+              <span>دیاریکردنی بڕی پارەی ترەید (کەمترین بڕ $1):</span>
             </span>
             <span className="text-amber-400 font-mono text-sm bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
-              {betAmount.toLocaleString()} IQD
+              {betAmount.toLocaleString()} $
             </span>
           </div>
 
@@ -632,21 +632,21 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
                     : 'bg-[#151518] hover:bg-amber-500/20 text-zinc-300 border border-[#27272a] hover:border-amber-400/50'
                 }`}
               >
-                {amt.toLocaleString()}
+                ${amt.toLocaleString()}
               </button>
             ))}
           </div>
 
           {/* Custom Bet Input */}
           <div className="flex items-center gap-2 pt-1">
-            <span className="text-xs text-zinc-400 whitespace-nowrap">بڕی ترەیدی دڵخواز (IQD):</span>
+            <span className="text-xs text-zinc-400 whitespace-nowrap">بڕی ترەیدی دڵخواز ($):</span>
             <input
               type="number"
-              min="500"
-              step="500"
+              min="1"
+              step="1"
               value={customBetInput}
               onChange={(e) => handleCustomBet(e.target.value)}
-              placeholder="500"
+              placeholder="1"
               className="flex-1 bg-[#151518] border border-[#27272a] text-amber-400 font-mono font-bold px-3 py-1.5 rounded-xl text-xs outline-none focus:border-amber-500 text-left"
             />
           </div>
@@ -663,7 +663,7 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
               ترەیدکردنی ١٠ چرکەیی (10s Execution)
             </span>
             <span className="text-[11px] text-zinc-400 hidden sm:inline">
-              (بڕی ترەید: {betAmount.toLocaleString()} IQD)
+              (بڕی ترەید: {betAmount.toLocaleString()} $)
             </span>
           </div>
         </div>
@@ -747,7 +747,7 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
                       t.isWin ? 'text-emerald-400' : 'text-rose-400'
                     }`}
                   >
-                    {t.isWin ? `+${t.profit.toLocaleString()} IQD` : `-${t.amount.toLocaleString()} IQD`}
+                    {t.isWin ? `+${t.profit.toLocaleString()} $` : `-${t.amount.toLocaleString()} $`}
                   </span>
                 </div>
               </div>

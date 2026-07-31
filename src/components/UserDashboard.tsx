@@ -235,9 +235,18 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       return;
     }
     if (amt > 1000) {
-      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دینارە (1,000 IQD)! لەوە زیاتر ناکێشرێتەوە.', 'error');
+      showToast('زۆرترین بڕی پارە بۆ ڕاکێشانەوە ۱,۰۰۰ دۆلارە ($1,000)! لەوە زیاتر ناکێشرێتەوە.', 'error');
       return;
     }
+
+    const now = Date.now();
+    const isReset = user.weeklyWithdrawalResetTime && now >= user.weeklyWithdrawalResetTime;
+    const currentWeeklyCount = isReset ? 0 : (user.weeklyWithdrawalCount || 0);
+    if (currentWeeklyCount >= 5) {
+      showToast('تەنها ٥ جار ڕێگەپێدراوە لە هەفتەیەکدا پارە بکێشیتەوە! لە هەفتەی تازە دەتوانیت دیسان پارە بکێشیتەوە.', 'error');
+      return;
+    }
+
     if (amt > user.balance) {
       showToast('باڵانسی بەردەستت لەم بڕە کەمترە!', 'error');
       return;
@@ -483,7 +492,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <div>
               <span className="text-[11px] text-zinc-400 block mb-0.5 font-mono">باڵانسی خەمڵێنراوی بەردەست</span>
               <span className="text-xl sm:text-2xl font-mono font-black text-emerald-400">
-                {user.balance.toLocaleString()} IQD
+                {user.balance.toLocaleString()} $
               </span>
             </div>
             <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
@@ -521,18 +530,18 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           <div className="space-y-3">
             {/* Quick Amount Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-300 block">دیاریکردنی بڕی پارەی داخلکراو (IQD):</label>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                {[5000, 10000, 25000, 50000, 100000].map((amt) => (
+              <label className="text-xs font-medium text-zinc-300 block">دیاریکردنی بڕی پارەی داخلکراو بە دۆلار ($):</label>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                {[10, 25, 50, 100, 250, 500].map((amt) => (
                   <button
                     key={amt}
                     type="button"
                     onClick={() => {
-                      onRequestBuy(`پارەداخستن (${amt.toLocaleString()} IQD)`, amt, 0, false);
+                      onRequestBuy(`پارەداخستن ($${amt.toLocaleString()})`, amt, 0, false);
                     }}
                     className="py-2 px-2.5 rounded-xl bg-[#121215] hover:bg-indigo-600 hover:text-white text-zinc-200 border border-[#27272a] hover:border-indigo-400 text-xs font-mono font-bold transition-all cursor-pointer"
                   >
-                    +{amt.toLocaleString()} IQD
+                    +${amt.toLocaleString()}
                   </button>
                 ))}
               </div>
@@ -543,12 +552,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onRequestBuy('داواکاری پارەداخستنی هەڵبژێردراو', 10000, 0, false);
+                  onRequestBuy('داواکاری پارەداخستنی هەڵبژێردراو', 10, 0, false);
                 }}
                 className="w-full py-3.5 px-5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-600 hover:opacity-95 text-white border border-indigo-400/50 shadow-lg shadow-indigo-950/80 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>ناردنی داواکاری پارەداخستنی ڕاستەوخۆ + بارکردنی پسولە</span>
+                <span>ناردنی داواکاری پارەداخستنی ڕاستەوخۆ بە دۆلار ($) + بارکردنی پسولە</span>
               </button>
             </div>
           </div>
@@ -651,19 +660,24 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label className="text-xs font-medium text-zinc-400">
-                بڕی پارە بە دیناری عێراقی (IQD)
+                بڕی پارە بە دۆلار ($)
               </label>
-              <span className="text-[10px] font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                بەرزترین بڕ: 1,000 IQD
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                  سنوورداری هەفتانە: {((user.weeklyWithdrawalResetTime && Date.now() >= user.weeklyWithdrawalResetTime) ? 0 : (user.weeklyWithdrawalCount || 0))}/5 ڕاکێشراو
+                </span>
+                <span className="text-[10px] font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                  بەرزترین بڕ: $1,000
+                </span>
+              </div>
             </div>
             <input
               type="number"
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
-              placeholder="بەرزترین بڕ: 1000 دینار"
+              placeholder="بەرزترین بڕ: 1000 دۆلار"
               className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 px-3.5 py-2 rounded-lg text-xs outline-none focus:border-indigo-500 transition-all font-mono"
             />
           </div>
@@ -921,7 +935,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <div className="bg-rose-950/40 border border-rose-500/40 p-4 rounded-xl text-xs text-rose-200 font-mono space-y-2">
               <strong className="text-rose-400 font-bold block text-sm">⚠️ ئاگاداربە! ئەم کرداره ناتوانرێت پاشگەزبکرێتەوە.</strong>
               <p className="text-[11px] leading-relaxed text-zinc-300">
-                بە سڕینەوەی ئەکاونتەکەت، هەموو باڵانسەکەت ({user.balance.toLocaleString()} IQD)، لەگەڵ مێژووی چالاکی و داواکارییەکانت بە یەکجاری لە سیستەمەکە دەسڕێنەوە.
+                بە سڕینەوەی ئەکاونتەکەت، هەموو باڵانسەکەت ({user.balance.toLocaleString()} $)، لەگەڵ مێژووی چالاکی و داواکارییەکانت بە یەکجاری لە سیستەمەکە دەسڕێنەوە.
               </p>
             </div>
 

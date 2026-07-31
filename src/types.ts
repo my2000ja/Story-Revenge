@@ -18,6 +18,8 @@ export interface User {
   isOnline?: boolean;
   isLoggedIn?: boolean;
   lastFreeGiftClaimedAt?: number;
+  weeklyWithdrawalCount?: number;
+  weeklyWithdrawalResetTime?: number;
   verificationStatus?: 'none' | 'pending' | 'verified' | 'rejected';
   verificationPhone?: string;
   verificationIdNumber?: string;
