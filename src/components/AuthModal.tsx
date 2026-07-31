@@ -280,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-[#12080a] border border-red-900/50 rounded-2xl p-6 sm:p-7 shadow-2xl text-right relative">
+    <div className="w-full max-w-md mx-auto bg-[#050c1a] border border-blue-900/50 rounded-2xl p-6 sm:p-7 shadow-2xl text-right relative">
       {onClose && (
         <button
           onClick={onClose}
@@ -356,7 +356,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 placeholder="Ali / example@gmail.com / 0750xxxxxxx"
                 autoCapitalize="none"
                 autoCorrect="off"
-                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-red-500 transition-all font-mono"
+                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-blue-500 transition-all font-mono"
               />
             </div>
           </div>
@@ -385,7 +385,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={loginPass}
                 onChange={(e) => setLoginPass(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-10 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-indigo-500 transition-all font-mono"
+                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-10 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-blue-500 transition-all font-mono"
               />
               <button
                 type="button"
@@ -400,7 +400,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-4 rounded-lg shadow text-xs flex items-center justify-center gap-2 transition-all mt-2 cursor-pointer"
+            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-lg shadow text-xs flex items-center justify-center gap-2 transition-all mt-2 cursor-pointer"
           >
             <span>چوونەژوورەوە</span>
             <ArrowRight className="w-4 h-4 rotate-180" />
@@ -416,8 +416,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span className="text-[9px] text-zinc-500 font-mono">هەنگاو بە هەنگاو</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] text-center font-mono">
-              <div className="bg-[#12080a] border border-red-900/60 p-2 rounded-xl space-y-1">
-                <span className="text-red-400 font-bold block">١. ناوی بەکارهێنەر</span>
+              <div className="bg-[#050e1f] border border-blue-900/60 p-2 rounded-xl space-y-1">
+                <span className="text-blue-400 font-bold block">١. ناوی بەکارهێنەر</span>
                 <span className="text-zinc-300 text-[9px] block leading-tight">ناوی هەژمار بنووسە</span>
               </div>
               <div className="bg-[#08120d] border border-emerald-900/60 p-2 rounded-xl space-y-1">
@@ -428,8 +428,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <span className="text-amber-400 font-bold block">٣. بڕۆ ژوورەوە</span>
                 <span className="text-zinc-300 text-[9px] block leading-tight">دابگرە لەسەر دوگمەکە</span>
               </div>
-              <div className="bg-[#060b14] border border-indigo-900/60 p-2 rounded-xl space-y-1">
-                <span className="text-indigo-400 font-bold block">٤. پارە داخلکردن</span>
+              <div className="bg-[#060b14] border border-blue-900/60 p-2 rounded-xl space-y-1">
+                <span className="text-blue-400 font-bold block">٤. پارە داخلکردن</span>
                 <span className="text-zinc-300 text-[9px] block leading-tight">بە FIB پارە بنێرە</span>
               </div>
             </div>
@@ -533,7 +533,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-zinc-400 flex items-center justify-between">
               <span>ناوی تەواو</span>
-              <span className="text-[10px] text-red-400 font-mono">* پێویستە</span>
+              <span className="text-[10px] text-blue-400 font-mono">* پێویستە</span>
             </label>
             <div className="relative flex items-center">
               <UserIcon className="w-4 h-4 text-zinc-500 absolute right-3.5 pointer-events-none" />
@@ -543,7 +543,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={regName}
                 onChange={(e) => setRegName(e.target.value)}
                 placeholder="ناوی سیانی خۆت بنووسە"
-                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-red-500 transition-all"
+                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-blue-500 transition-all"
               />
             </div>
           </div>
@@ -551,10 +551,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-zinc-400 flex items-center justify-between">
               <span>ئیمەیڵ / Gmail</span>
-              <span className="text-[10px] text-amber-400 font-mono">تەنها ١ ئەکاونت بۆ هەمان ئیمەیڵ</span>
+              <span className="text-[10px] text-emerald-400 font-mono">تەنها ١ ئەکاونت بۆ هەمان ئیمەیڵ</span>
             </label>
             <div className="relative flex items-center">
-              <span className="absolute right-3.5 pointer-events-none text-red-400 font-bold text-xs">@</span>
+              <span className="absolute right-3.5 pointer-events-none text-blue-400 font-bold text-xs">@</span>
               <input
                 type="email"
                 value={regEmail}
@@ -562,7 +562,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 placeholder="example@gmail.com"
                 autoCapitalize="none"
                 autoCorrect="off"
-                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-red-500 transition-all font-mono"
+                className="w-full bg-[#09090b] border border-[#27272a] text-zinc-100 pr-10 pl-4 py-2.5 rounded-lg text-base sm:text-xs outline-none focus:border-blue-500 transition-all font-mono"
               />
             </div>
           </div>

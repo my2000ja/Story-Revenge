@@ -131,12 +131,16 @@ export default function App() {
     }
   };
 
-  // Heartbeat visitor ping
+  // Heartbeat visitor ping (Only for real end users, excluding system admin)
   useEffect(() => {
+    if (isAdminLoggedIn || currentView === 'admin') {
+      return;
+    }
+
     const doPing = () => {
       pingVisitorOnServer({
         userKey: currentUserKey || '',
-        userName: userData?.name || (isAdminLoggedIn ? 'ئەدمینی سیستەم' : 'سەردانیکەری مێوان'),
+        userName: userData?.name || 'سەردانیکەری مێوان',
         userPhone: userData?.fib || '',
         userFib: userData?.fib || '',
         page: currentView
@@ -504,11 +508,11 @@ export default function App() {
   const pendingCount = pendingRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-[#080d1a] text-slate-100 p-4 sm:p-6 md:p-8 selection:bg-amber-500/30 selection:text-amber-200 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#030712] text-slate-100 p-2 sm:p-4 md:p-6 selection:bg-blue-500/30 selection:text-blue-200 relative overflow-x-hidden">
       {/* Background ambient lighting */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent blur-3xl pointer-events-none z-0" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-blue-600/15 via-emerald-500/10 to-transparent blur-3xl pointer-events-none z-0" />
 
-      <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+      <div className="relative z-10 max-w-5xl xl:max-w-6xl mx-auto space-y-5">
         {/* Header */}
         <Header
           currentView={currentView}

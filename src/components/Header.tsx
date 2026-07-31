@@ -70,11 +70,11 @@ export const Header: React.FC<HeaderProps> = ({
           <img
             src={logoImg}
             alt="Money Online Logo"
-            className="w-11 h-11 rounded-xl object-cover shadow-lg shadow-red-950/40 border border-red-500/40"
+            className="w-11 h-11 rounded-xl object-cover shadow-lg shadow-blue-950/40 border border-blue-500/40"
             referrerPolicy="no-referrer"
           />
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase flex items-center gap-1.5">
-            MONEY <span className="text-red-500">ONLINE</span>
+            MONEY <span className="text-blue-500">ONLINE</span>
           </h1>
         </div>
         <p className="text-[11px] text-zinc-400 font-mono tracking-widest mt-1 uppercase">
@@ -87,19 +87,19 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center justify-center gap-2 pt-1">
           <button
             onClick={() => onOpenAuth('register')}
-            className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-xs shadow-md shadow-red-950/40 border border-red-500/30 transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold text-xs shadow-md shadow-blue-950/40 border border-blue-500/30 transition-all cursor-pointer"
           >
             {t.register}
           </button>
           <button
             onClick={() => onOpenAuth('login')}
-            className="px-4 py-1.5 rounded-lg bg-[#180a0e] hover:bg-[#220d13] text-zinc-300 hover:text-white font-bold text-xs border border-red-900/50 transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-lg bg-[#0a1224] hover:bg-[#101e3b] text-zinc-300 hover:text-white font-bold text-xs border border-blue-900/50 transition-all cursor-pointer"
           >
             {t.login}
           </button>
           <button
             onClick={() => onOpenAuth('admin')}
-            className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-bold text-[11px] border border-amber-500/30 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-emerald-400 font-bold text-[11px] border border-emerald-500/30 transition-all cursor-pointer"
           >
             {t.admin}
           </button>

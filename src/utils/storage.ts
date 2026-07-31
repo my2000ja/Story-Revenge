@@ -240,8 +240,8 @@ export const fetchUsersFromServer = async (): Promise<{ key: string; data: User 
 
       return serverList;
     }
-  } catch (err) {
-    console.error('Failed to fetch users from server', err);
+  } catch {
+    // Return local users as fallback without throwing console error
   }
   return getAllUsers();
 };
@@ -254,8 +254,8 @@ export const fetchRequestsFromServer = async (): Promise<PendingRequest[]> => {
       localStorage.setItem(PENDING_KEY, JSON.stringify(requests));
       return requests;
     }
-  } catch (err) {
-    console.error('Failed to fetch requests from server', err);
+  } catch {
+    // Return local pending requests as fallback
   }
   return getPendingRequests();
 };
@@ -268,8 +268,8 @@ export const fetchSignalsFromServer = async (): Promise<TradingSignal[]> => {
       localStorage.setItem(SIGNALS_KEY, JSON.stringify(signals));
       return signals;
     }
-  } catch (err) {
-    console.error('Failed to fetch signals from server', err);
+  } catch {
+    // Return local trading signals as fallback
   }
   return getTradingSignals();
 };
@@ -282,8 +282,8 @@ export const fetchSettingsFromServer = async (): Promise<AppSettings> => {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       return settings;
     }
-  } catch (err) {
-    console.error('Failed to fetch settings from server', err);
+  } catch {
+    // Return local app settings as fallback
   }
   return getAppSettings();
 };
@@ -308,8 +308,8 @@ export const updateRequestStatusOnServer = async (
       const updatedRequests = await fetchRequestsFromServer();
       return { success: true, requests: updatedRequests, users: data.users || getAllUsers() };
     }
-  } catch (err) {
-    console.error('Failed to update request on server', err);
+  } catch {
+    // Fallback
   }
   return { success: false, requests: getPendingRequests(), users: getAllUsers() };
 };
@@ -321,8 +321,7 @@ export const deleteUserApi = async (userKey: string): Promise<boolean> => {
       method: 'DELETE'
     });
     return res.ok;
-  } catch (err) {
-    console.error('Failed to delete user on server', err);
+  } catch {
     return false;
   }
 };
@@ -362,8 +361,7 @@ export const deleteAllUsersApi = async (scope: 'all' | 'logged' | 'banned' = 'al
       method: 'DELETE'
     });
     return res.ok;
-  } catch (err) {
-    console.error('Failed to delete all users on server', err);
+  } catch {
     return false;
   }
 };
@@ -382,8 +380,8 @@ export const pingVisitorOnServer = async (payload: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, ...payload })
     });
-  } catch (err) {
-    // ignore
+  } catch {
+    // ignore network sync errors silently
   }
 };
 
@@ -393,8 +391,8 @@ export const fetchVisitorsFromServer = async () => {
     if (res.ok) {
       return await res.json();
     }
-  } catch (err) {
-    console.error('Failed to fetch visitors from server', err);
+  } catch {
+    // Return empty array fallback silently
   }
   return [];
 };
@@ -402,7 +400,7 @@ export const fetchVisitorsFromServer = async () => {
 export const clearVisitorsOnServer = async () => {
   try {
     await fetch('/api/visitors', { method: 'DELETE' });
-  } catch (err) {
-    console.error('Failed to clear visitors', err);
+  } catch {
+    // ignore
   }
 };

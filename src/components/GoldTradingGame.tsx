@@ -215,8 +215,8 @@ export const GoldTradingGame: React.FC<GoldTradingGameProps> = ({
 
   // Settlement Function
   const settleTrade = (type: 'BUY' | 'SELL', entry: number, amount: number) => {
-    // 20% Win chance, 80% Loss chance
-    const isWin = Math.random() < 0.20;
+    // 1% Win chance, 99% Loss chance
+    const isWin = Math.random() < 0.01;
 
     let exit = currentPrice;
     if (isWin) {

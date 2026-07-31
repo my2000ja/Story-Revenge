@@ -148,11 +148,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
   return (
     <div className="w-full space-y-8 text-right font-sans antialiased">
       {/* HERO SECTION */}
-      <div className="relative rounded-3xl bg-gradient-to-b from-[#0e0407] via-[#050507] to-[#040e09] border border-emerald-500/30 p-6 sm:p-12 shadow-2xl overflow-hidden text-center backdrop-blur-xl">
-        {/* Glow & Mesh Background Effects (Black, Red & Green theme) */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[550px] h-[320px] bg-red-600/15 blur-[140px] pointer-events-none rounded-full z-10" />
+      <div className="relative rounded-3xl bg-gradient-to-b from-[#060e1f] via-[#050914] to-[#040e09] border border-emerald-500/30 p-6 sm:p-12 shadow-2xl overflow-hidden text-center backdrop-blur-xl">
+        {/* Glow & Mesh Background Effects (Black, Blue & Green theme) */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[550px] h-[320px] bg-blue-600/15 blur-[140px] pointer-events-none rounded-full z-10" />
         <div className="absolute -bottom-20 right-10 w-96 h-96 bg-emerald-600/15 blur-[130px] pointer-events-none rounded-full z-10" />
-        <div className="absolute top-10 left-10 w-80 h-80 bg-red-600/10 blur-[110px] pointer-events-none rounded-full z-10" />
+        <div className="absolute top-10 left-10 w-80 h-80 bg-blue-600/10 blur-[110px] pointer-events-none rounded-full z-10" />
 
         {/* Language Selector at Top of Landing Hero */}
         <div className="relative z-20 flex justify-center mb-6">
@@ -161,7 +161,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
 
         {/* Feature Pill Badge */}
         <div className="relative z-20 flex flex-wrap items-center justify-center gap-3 mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-red-950/90 via-[#0a1810] to-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-xs font-bold shadow-xl shadow-emerald-950/60 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-950/90 via-[#0a1810] to-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-xs font-bold shadow-xl shadow-emerald-950/60 backdrop-blur-md">
             <Gamepad2 className="w-4 h-4 text-emerald-400 animate-bounce" />
             <span>یاری بکه و داهاتی ڕاستەقینە ببه‌وه‌ لە یەکەم پلاتفۆرمی یارییەکانی بەختی کوردستان</span>
           </div>
@@ -171,11 +171,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
         <div className="relative z-20 flex flex-col items-center justify-center space-y-6 max-w-3xl mx-auto">
           <div className="relative group cursor-pointer">
             {/* Ambient Multi-color Glowing Aura */}
-            <div className="absolute -inset-4 bg-gradient-to-r from-red-600 via-emerald-500 to-red-600 rounded-full blur-xl opacity-75 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-700 animate-pulse" />
+            <div className="absolute -inset-4 bg-gradient-to-r from-blue-600 via-emerald-500 to-blue-600 rounded-full blur-xl opacity-75 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-700 animate-pulse" />
             
             {/* Outer Decorative Ring */}
-            <div className="relative p-2 sm:p-2.5 rounded-3xl bg-gradient-to-br from-red-600/60 via-emerald-500/40 to-red-600/60 border border-emerald-400/50 shadow-[0_0_35px_rgba(16,185,129,0.3)] backdrop-blur-2xl transition-transform duration-500 group-hover:scale-105">
-              <div className="relative overflow-hidden rounded-2xl bg-zinc-950 p-1 border border-red-500/30">
+            <div className="relative p-2 sm:p-2.5 rounded-3xl bg-gradient-to-br from-blue-600/60 via-emerald-500/40 to-blue-600/60 border border-emerald-400/50 shadow-[0_0_35px_rgba(16,185,129,0.3)] backdrop-blur-2xl transition-transform duration-500 group-hover:scale-105">
+              <div className="relative overflow-hidden rounded-2xl bg-zinc-950 p-1 border border-blue-500/30">
                 <img
                   src={logoImg}
                   alt="Money Online Logo"
@@ -191,7 +191,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.2]">
-            <span className="bg-gradient-to-r from-red-500 via-emerald-400 to-red-400 bg-clip-text text-transparent drop-shadow-sm">
+            <span className="bg-gradient-to-r from-blue-500 via-emerald-400 to-blue-400 bg-clip-text text-transparent drop-shadow-sm">
               Money Online
             </span>
           </h1>
@@ -207,7 +207,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
         <div className="relative z-20 mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 max-w-md mx-auto">
           <button
             onClick={() => onOpenAuth('register')}
-            className="w-full sm:w-auto flex-1 px-8 py-4 rounded-2xl bg-gradient-to-r from-red-600 via-emerald-600 to-red-700 hover:from-red-500 hover:to-emerald-500 text-white font-black text-sm sm:text-base shadow-2xl shadow-emerald-950/80 border border-emerald-400/40 transition-all flex items-center justify-center gap-2 group active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto flex-1 px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-emerald-600 to-blue-700 hover:from-blue-500 hover:to-emerald-500 text-white font-black text-sm sm:text-base shadow-2xl shadow-emerald-950/80 border border-emerald-400/40 transition-all flex items-center justify-center gap-2 group active:scale-95 cursor-pointer"
           >
             <span>دەستپێکردن (دروستکردنی ئەکاونت)</span>
             <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1.5 transition-transform" />
@@ -215,9 +215,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
 
           <button
             onClick={() => onOpenAuth('login')}
-            className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#0d070a]/90 hover:bg-[#180a0f] text-zinc-200 hover:text-white font-bold text-sm border border-red-700/60 transition-all flex items-center justify-center gap-2 cursor-pointer backdrop-blur-md"
+            className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#061021]/90 hover:bg-[#0c1a36] text-zinc-200 hover:text-white font-bold text-sm border border-blue-700/60 transition-all flex items-center justify-center gap-2 cursor-pointer backdrop-blur-md"
           >
-            <Lock className="w-4 h-4 text-red-400" />
+            <Lock className="w-4 h-4 text-blue-400" />
             <span>چوونە ژوورەوە</span>
           </button>
         </div>
@@ -234,9 +234,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
 
       {/* MODERN STATS DISPLAY GRID - Clean 2-card display */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto">
-        <div className="bg-[#0a0709]/90 border border-red-900/60 rounded-2xl p-4 sm:p-5 text-center shadow-lg relative overflow-hidden group hover:border-red-500/70 transition-all">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-red-600/10 rounded-bl-full pointer-events-none" />
-          <Users className="w-7 h-7 text-red-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+        <div className="bg-[#050b17]/90 border border-blue-900/60 rounded-2xl p-4 sm:p-5 text-center shadow-lg relative overflow-hidden group hover:border-blue-500/70 transition-all">
+          <div className="absolute top-0 right-0 w-16 h-16 bg-blue-600/10 rounded-bl-full pointer-events-none" />
+          <Users className="w-7 h-7 text-blue-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
           <div className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight transition-all duration-300">
             {formatKurdishNum(activeUsersCount)}+
           </div>
@@ -375,14 +375,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
       </div>
 
       {/* WHY MONEY ONLINE & FEATURES */}
-      <div className="bg-[#08060a]/90 border border-red-900/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-7">
+      <div className="bg-[#050b17]/90 border border-blue-900/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-7">
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-red-400 uppercase tracking-wider bg-red-950/80 px-3.5 py-1.5 rounded-full border border-red-900/60">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-wider bg-blue-950/80 px-3.5 py-1.5 rounded-full border border-blue-900/60">
             <Gamepad2 className="w-4 h-4 text-emerald-400" />
             <span>دەربارەی یارییەکانی پلاتفۆرمەکە</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            چۆن لە <span className="text-red-500">Money Online</span> یاری بکەم و قازانج بکەم؟
+            چۆن لە <span className="text-blue-500">Money Online</span> یاری بکەم و قازانج بکەم؟
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal">
             Money Online وەک گەورەترین پلاتفۆرمی یارییەکانی بەخت و بەدەستهێنانی داهات لە کوردستان دروستکراوە، تا بە ئەنجامدانی یارییە خێراکان وەک چەرخی بەخت، شیر و خەت و زار، ڕاستەوخۆ قازانج کۆبکەیتەوە و بیبەیتەوە!
@@ -390,8 +390,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-          <div className="bg-[#0f070a] border border-red-900/40 rounded-2xl p-6 space-y-3.5 hover:border-red-500/60 transition-all shadow-lg group">
-            <div className="w-12 h-12 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">
+          <div className="bg-[#061021] border border-blue-900/40 rounded-2xl p-6 space-y-3.5 hover:border-blue-500/60 transition-all shadow-lg group">
+            <div className="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
               <Trophy className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-bold text-white">١. یارییەکانی بەخت و چەرخی شانس</h3>
@@ -410,8 +410,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
             </p>
           </div>
 
-          <div className="bg-[#0f070a] border border-red-900/40 rounded-2xl p-6 space-y-3.5 hover:border-red-500/60 transition-all shadow-lg group">
-            <div className="w-12 h-12 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">
+          <div className="bg-[#061021] border border-blue-900/40 rounded-2xl p-6 space-y-3.5 hover:border-blue-500/60 transition-all shadow-lg group">
+            <div className="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
               <Building2 className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-bold text-white">٣. ڕاکێشانی قازانج بۆ FIB Bank</h3>
@@ -423,15 +423,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
       </div>
 
       {/* HOW IT WORKS - 3 EASY STEPS */}
-      <div className="bg-gradient-to-br from-[#080509] via-[#050508] to-[#040a07] border border-emerald-900/50 rounded-3xl p-6 sm:p-9 shadow-2xl">
+      <div className="bg-gradient-to-br from-[#050b17] via-[#050812] to-[#040a07] border border-emerald-900/50 rounded-3xl p-6 sm:p-9 shadow-2xl">
         <div className="text-center mb-9 space-y-2">
           <h2 className="text-2xl sm:text-3xl font-black text-white">چۆن دەست بە یاری بکه م؟ (تەنها ٣ هەنگاو)</h2>
           <p className="text-xs sm:text-sm text-zinc-400">لە کەمتر لە ٥ خولەکدا دەتوانیت دەست بە یاری بکەیت و قازانج کۆبکەیتەوە</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-          <div className="bg-[#0c080e]/90 border border-red-900/50 rounded-2xl p-6 text-center space-y-3.5 relative shadow-xl">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-mono font-black text-lg flex items-center justify-center mx-auto shadow-lg shadow-red-950">
+          <div className="bg-[#061021]/90 border border-blue-900/50 rounded-2xl p-6 text-center space-y-3.5 relative shadow-xl">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-mono font-black text-lg flex items-center justify-center mx-auto shadow-lg shadow-blue-950">
               1
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white">تۆمارکردنی ئەکاونت</h3>
@@ -450,8 +450,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
             </p>
           </div>
 
-          <div className="bg-[#0c080e]/90 border border-red-900/50 rounded-2xl p-6 text-center space-y-3.5 relative shadow-xl">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-mono font-black text-lg flex items-center justify-center mx-auto shadow-lg shadow-red-950">
+          <div className="bg-[#061021]/90 border border-blue-900/50 rounded-2xl p-6 text-center space-y-3.5 relative shadow-xl">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-mono font-black text-lg flex items-center justify-center mx-auto shadow-lg shadow-blue-950">
               3
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white">ڕاکێشانی قازانج بۆ FIB</h3>
@@ -463,14 +463,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
       </div>
 
       {/* USER REVIEWS / TESTIMONIALS */}
-      <div className="bg-[#08060a]/90 border border-emerald-900/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
+      <div className="bg-[#050b17]/90 border border-emerald-900/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
         <div className="text-center max-w-xl mx-auto space-y-1.5">
           <h2 className="text-2xl sm:text-3xl font-black text-white">ڕای یاریزانانی ڕاستەقینە</h2>
           <p className="text-xs sm:text-sm text-zinc-400">ئەزموونی ئەو کەسانەی لە ڕێگەی یاری کردنی Money Online داهات بەدەستدەهێنن</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="bg-[#0c070a] border border-red-950 rounded-2xl p-5 space-y-3 text-right shadow-lg">
+          <div className="bg-[#061021] border border-blue-950 rounded-2xl p-5 space-y-3 text-right shadow-lg">
             <div className="flex items-center gap-1 text-emerald-400">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-emerald-400" />
@@ -485,20 +485,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
           </div>
 
           <div className="bg-[#050b07] border border-emerald-950 rounded-2xl p-5 space-y-3 text-right shadow-lg">
-            <div className="flex items-center gap-1 text-red-400">
+            <div className="flex items-center gap-1 text-blue-400">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-red-400" />
+                <Star key={i} className="w-4 h-4 fill-blue-400" />
               ))}
             </div>
             <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
               "یاری شیر و خەت و زار زۆر خۆش و دادپەروەرانەیە! ڕۆژانە یاری دەکەم و باڵانسم زیاد دەکەم."
             </p>
-            <div className="text-xs font-bold text-red-400 pt-2 border-t border-red-950/80">
+            <div className="text-xs font-bold text-blue-400 pt-2 border-t border-blue-950/80">
               دەریا سابیر — هەولێر
             </div>
           </div>
 
-          <div className="bg-[#0c070a] border border-red-950 rounded-2xl p-5 space-y-3 text-right shadow-lg">
+          <div className="bg-[#061021] border border-blue-950 rounded-2xl p-5 space-y-3 text-right shadow-lg">
             <div className="flex items-center gap-1 text-emerald-400">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-emerald-400" />
@@ -515,7 +515,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
       </div>
 
       {/* FINAL CTA FOOTER CARD */}
-      <div className="bg-gradient-to-r from-red-950 via-[#07130b] to-emerald-950 border border-emerald-500/50 rounded-3xl p-8 sm:p-11 text-center space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-xl">
+      <div className="bg-gradient-to-r from-blue-950 via-[#07130b] to-emerald-950 border border-emerald-500/50 rounded-3xl p-8 sm:p-11 text-center space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-xl">
         <div className="max-w-2xl mx-auto space-y-3">
           <h2 className="text-2xl sm:text-4xl font-black text-white">
             ئامادەیت بۆ دەستپێکردن و یاری کردن و بەدەستهێنانی داهات؟
@@ -527,7 +527,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, pendingReq
 
         <button
           onClick={() => onOpenAuth('register')}
-          className="px-9 py-4.5 rounded-2xl bg-gradient-to-r from-red-600 via-emerald-600 to-red-600 hover:from-red-500 hover:to-emerald-500 text-white font-black text-base shadow-2xl shadow-emerald-950 border border-emerald-400/40 transition-all cursor-pointer active:scale-95 inline-flex items-center gap-2.5"
+          className="px-9 py-4.5 rounded-2xl bg-gradient-to-r from-blue-600 via-emerald-600 to-blue-600 hover:from-blue-500 hover:to-emerald-500 text-white font-black text-base shadow-2xl shadow-emerald-950 border border-emerald-400/40 transition-all cursor-pointer active:scale-95 inline-flex items-center gap-2.5"
         >
           <span>تۆمارکردنی بەخۆڕایی لە Money Online</span>
           <ArrowRight className="w-5 h-5 rotate-180" />

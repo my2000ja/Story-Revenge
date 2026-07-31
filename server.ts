@@ -182,6 +182,22 @@ async function startServer() {
       res.status(400).json({ error: "Session ID required" });
       return;
     }
+
+    const isAdmin = Boolean(
+      (userName && (userName.toLowerCase().includes("admin") || userName.includes("ئەدمین"))) ||
+      (userKey && (userKey.toLowerCase() === "admin" || userKey.toLowerCase() === "user_admin")) ||
+      page === "admin"
+    );
+
+    if (isAdmin) {
+      if (db.visitors[id]) {
+        delete db.visitors[id];
+        saveDB();
+      }
+      res.json({ success: true, ignored: true });
+      return;
+    }
+
     const now = Date.now();
     const existing = db.visitors[id];
     const isLoggedIn = Boolean(userKey);
@@ -213,10 +229,28 @@ async function startServer() {
 
   app.get("/api/visitors", (req, res) => {
     const now = Date.now();
-    const list = Object.values(db.visitors).map(s => ({
-      ...s,
-      isOnline: (now - s.lastActive) <= 30 * 60 * 1000 // Active within last 30 minutes
-    })).sort((a, b) => b.lastActive - a.lastActive);
+    const isRealVisitor = (v: any) => {
+      const name = (v.userName || "").toLowerCase();
+      const key = (v.userKey || "").toLowerCase();
+      const page = (v.page || "").toLowerCase();
+      return !name.includes("admin") && !name.includes("ئەدمین") && key !== "admin" && page !== "admin";
+    };
+
+    // Clean up stale admin entries if any exist
+    Object.keys(db.visitors).forEach((id) => {
+      if (!isRealVisitor(db.visitors[id])) {
+        delete db.visitors[id];
+      }
+    });
+
+    const list = Object.values(db.visitors)
+      .filter(isRealVisitor)
+      .map(s => ({
+        ...s,
+        isOnline: (now - s.lastActive) <= 30 * 60 * 1000 // Active within last 30 minutes
+      }))
+      .sort((a, b) => b.lastActive - a.lastActive);
+
     res.json(list);
   });
 

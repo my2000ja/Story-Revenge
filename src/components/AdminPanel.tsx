@@ -120,13 +120,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newUserClicks, setNewUserClicks] = useState<number>(0);
   const [newUserIsVip, setNewUserIsVip] = useState(false);
 
-  // Active 30-min visitors count
+  // Helper to check if a visitor record is system admin
+  const isSystemAdminVisitor = (v: VisitorSession) => {
+    const name = (v.userName || '').toLowerCase();
+    const key = (v.userKey || '').toLowerCase();
+    const page = (v.page || '').toLowerCase();
+    return name.includes('admin') || name.includes('ئەدمین') || key === 'admin' || page === 'admin';
+  };
+
+  // Active 30-min visitors count (excluding system admin)
   const now = Date.now();
-  const online30MinVisitors = visitors.filter((v) => (now - v.lastActive) <= 30 * 60 * 1000);
+  const realVisitors = visitors.filter((v) => !isSystemAdminVisitor(v));
+  const online30MinVisitors = realVisitors.filter((v) => (now - v.lastActive) <= 30 * 60 * 1000);
   const pendingCount = pendingRequests.filter((r) => r.status === 'pending').length;
 
   // Filtered Lists
-  const filteredVisitors = visitors.filter((v) => {
+  const filteredVisitors = realVisitors.filter((v) => {
     const isUserLogged = Boolean(v.isLoggedIn || v.userKey);
     if (visitorFilter === 'logged' && !isUserLogged) return false;
     if (visitorFilter === 'guest' && isUserLogged) return false;
@@ -142,6 +151,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   });
 
   const filteredUsers = allUsers.filter(({ key, data }) => {
+    // Exclude system admin account from user statistics/lists if named admin
+    const k = key.toLowerCase();
+    const name = (data.name || '').toLowerCase();
+    if (k === 'admin' || k === 'user_admin' || name.includes('ئەدمینی سیستەم')) return false;
+
     const isOnline = Boolean(data.isOnline || ((now - (data.lastActive || 0)) <= 3 * 60 * 1000));
     const isLoggedIn = Boolean(data.isLoggedIn || data.lastLoginAt);
 
@@ -286,22 +300,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-5 text-right font-sans">
-      {/* Top KPI Cards Bar - High-Contrast Black & Red Theme */}
+      {/* Top KPI Cards Bar - High-Contrast Black, Blue & Green Theme */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div
           onClick={() => setActiveTab('visitors')}
-          className={`bg-[#0a0305] border rounded-xl p-3 text-center shadow-lg transition-all cursor-pointer hover:border-red-500/80 ${
+          className={`bg-[#050b14] border rounded-xl p-3 text-center shadow-lg transition-all cursor-pointer hover:border-blue-500/80 ${
             activeTab === 'visitors'
-              ? 'border-red-600 ring-2 ring-red-600/40 bg-[#160509]'
-              : 'border-red-900/40'
+              ? 'border-blue-600 ring-2 ring-blue-600/40 bg-[#09152a]'
+              : 'border-blue-900/40'
           }`}
         >
           <div className="flex items-center justify-center gap-1.5 mb-1">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600"></span>
             </span>
-            <Activity className="w-4 h-4 text-red-500" />
+            <Activity className="w-4 h-4 text-blue-500" />
           </div>
           <div className="text-zinc-400 text-[10px] font-mono uppercase font-bold">ئۆنلاین (۳۰ خولەک)</div>
           <div className="text-lg font-mono font-black text-white">{online30MinVisitors.length} کەس</div>
@@ -309,26 +323,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         <div
           onClick={() => setActiveTab('requests')}
-          className={`bg-[#0a0305] border rounded-xl p-3 text-center shadow-lg cursor-pointer transition-all hover:border-red-500/80 ${
+          className={`bg-[#050b14] border rounded-xl p-3 text-center shadow-lg cursor-pointer transition-all hover:border-blue-500/80 ${
             activeTab === 'requests'
-              ? 'border-red-600 ring-2 ring-red-600/40 bg-[#160509]'
-              : 'border-red-900/40'
+              ? 'border-blue-600 ring-2 ring-blue-600/40 bg-[#09152a]'
+              : 'border-blue-900/40'
           }`}
         >
-          <Clock className="w-4 h-4 text-red-500 mx-auto mb-1" />
+          <Clock className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
           <div className="text-zinc-400 text-[10px] font-mono uppercase font-bold">داواکاری چاوەڕوانکراو</div>
           <div className="text-lg font-mono font-black text-white">{pendingCount}</div>
         </div>
 
         <div
           onClick={() => setActiveTab('users')}
-          className={`bg-[#0a0305] border rounded-xl p-3 text-center shadow-lg cursor-pointer transition-all hover:border-red-500/80 ${
+          className={`bg-[#050b14] border rounded-xl p-3 text-center shadow-lg cursor-pointer transition-all hover:border-blue-500/80 ${
             activeTab === 'users'
-              ? 'border-red-600 ring-2 ring-red-600/40 bg-[#160509]'
-              : 'border-red-900/40'
+              ? 'border-blue-600 ring-2 ring-blue-600/40 bg-[#09152a]'
+              : 'border-blue-900/40'
           }`}
         >
-          <Users className="w-4 h-4 text-red-500 mx-auto mb-1" />
+          <Users className="w-4 h-4 text-blue-400 mx-auto mb-1" />
           <div className="text-zinc-400 text-[10px] font-mono uppercase font-bold">سەرجەم بەکارهێنەران</div>
           <div className="text-lg font-mono font-black text-white">{allUsers.length}</div>
         </div>
@@ -336,30 +350,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {/* 4th Card: Admin Profit/Loss Vault Balance */}
         <div
           onClick={() => setActiveTab('settings')}
-          className={`bg-gradient-to-br from-[#1a0408] via-[#0d0204] to-[#000000] border rounded-xl p-3 text-center shadow-xl shadow-red-950/40 cursor-pointer transition-all hover:border-red-500 group ${
+          className={`bg-gradient-to-br from-[#061226] via-[#030914] to-[#000000] border rounded-xl p-3 text-center shadow-xl shadow-blue-950/40 cursor-pointer transition-all hover:border-emerald-500 group ${
             activeTab === 'settings'
-              ? 'border-red-600 ring-2 ring-red-600/50 bg-[#1c050a]'
-              : 'border-red-800/60'
+              ? 'border-emerald-500 ring-2 ring-emerald-500/50 bg-[#051829]'
+              : 'border-blue-800/60'
           }`}
         >
           <div className="flex items-center justify-center gap-1 mb-1">
-            <DollarSign className="w-4 h-4 text-red-500 animate-pulse group-hover:scale-125 transition-transform" />
+            <DollarSign className="w-4 h-4 text-emerald-400 animate-pulse group-hover:scale-125 transition-transform" />
           </div>
-          <div className="text-red-400/90 text-[10px] font-mono font-bold uppercase tracking-tight">باڵانسی ئەدمین (زەرەری یاری)</div>
+          <div className="text-emerald-400/90 text-[10px] font-mono font-bold uppercase tracking-tight">باڵانسی ئەدمین (زەرەری یاری)</div>
           <div className="text-base sm:text-lg font-mono font-black text-white drop-shadow">
             {(settings.adminVaultBalance || 0).toLocaleString()}
           </div>
         </div>
       </div>
 
-      {/* Admin Tab Navigation - Black, Red, White Theme */}
-      <div className="flex bg-[#070203] border border-red-900/40 p-1.5 rounded-xl gap-1 text-xs font-bold text-zinc-300 overflow-x-auto shadow-md">
+      {/* Admin Tab Navigation - Black, Blue, Emerald Theme */}
+      <div className="flex bg-[#040914] border border-blue-900/40 p-1.5 rounded-xl gap-1 text-xs font-bold text-zinc-300 overflow-x-auto shadow-md">
         <button
           onClick={() => setActiveTab('visitors')}
           className={`flex-1 py-2.5 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             activeTab === 'visitors'
-              ? 'bg-red-600 text-white font-black shadow-lg shadow-red-950/60'
-              : 'hover:bg-red-950/30 text-zinc-300 hover:text-white'
+              ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-950/60'
+              : 'hover:bg-blue-950/30 text-zinc-300 hover:text-white'
           }`}
         >
           <Activity className="w-3.5 h-3.5 text-white" />
@@ -370,8 +384,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('requests')}
           className={`flex-1 py-2.5 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             activeTab === 'requests'
-              ? 'bg-red-600 text-white font-black shadow-lg shadow-red-950/60'
-              : 'hover:bg-red-950/30 text-zinc-300 hover:text-white'
+              ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-950/60'
+              : 'hover:bg-blue-950/30 text-zinc-300 hover:text-white'
           }`}
         >
           <Clock className="w-3.5 h-3.5 text-white" />
@@ -382,8 +396,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('users')}
           className={`flex-1 py-2.5 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             activeTab === 'users'
-              ? 'bg-red-600 text-white font-black shadow-lg shadow-red-950/60'
-              : 'hover:bg-red-950/30 text-zinc-300 hover:text-white'
+              ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-950/60'
+              : 'hover:bg-blue-950/30 text-zinc-300 hover:text-white'
           }`}
         >
           <Users className="w-3.5 h-3.5 text-white" />
@@ -394,8 +408,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('settings')}
           className={`flex-1 py-2.5 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             activeTab === 'settings'
-              ? 'bg-red-600 text-white font-black shadow-lg shadow-red-950/60'
-              : 'hover:bg-red-950/30 text-zinc-300 hover:text-white'
+              ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-950/60'
+              : 'hover:bg-blue-950/30 text-zinc-300 hover:text-white'
           }`}
         >
           <Settings className="w-3.5 h-3.5 text-white" />
@@ -405,11 +419,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* 1. VISITORS & ONLINE USERS TAB */}
       {activeTab === 'visitors' && (
-        <div className="bg-[#070203] border border-red-900/40 rounded-xl p-5 shadow-xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between border-b border-red-950 pb-3 gap-2">
+        <div className="bg-[#040914] border border-blue-900/40 rounded-xl p-5 shadow-xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between border-b border-blue-950 pb-3 gap-2">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wide">
-                <Globe className="w-4 h-4 text-red-500" />
+                <Globe className="w-4 h-4 text-blue-400" />
                 <span>سەردانیکەران و چالاکیی ٣٠ خولەکی ڕابردوو</span>
               </h3>
               <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -418,15 +432,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono bg-red-950/80 text-white px-3 py-1 rounded-lg border border-red-600/60 font-bold flex items-center gap-1.5 shadow">
-                <span className="h-2 w-2 rounded-full bg-red-500 animate-ping"></span>
+              <span className="text-xs font-mono bg-blue-950/80 text-white px-3 py-1 rounded-lg border border-blue-600/60 font-bold flex items-center gap-1.5 shadow">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
                 <span>{online30MinVisitors.length} ئەکتیڤ ئۆنلاین</span>
               </span>
 
               {onDeleteAllUsers && (
                 <button
                   onClick={() => setConfirmDeleteScope('logged')}
-                  className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow flex items-center gap-1 border border-red-400"
+                  className="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow flex items-center gap-1 border border-blue-400"
                   title="سڕینەوەی گشتی سەرجەم بەکارهێنەرانی داخلبوو"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -437,7 +451,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {onClearVisitors && visitors.length > 0 && (
                 <button
                   onClick={onClearVisitors}
-                  className="px-2.5 py-1 bg-red-950 hover:bg-red-900 text-red-200 border border-red-800 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                  className="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 text-blue-200 border border-blue-800 rounded-lg text-xs font-bold transition-all cursor-pointer"
                   title="سڕینەوەی لۆگی سەردانیکەران"
                 >
                   سڕینەوەی لۆگ
@@ -455,15 +469,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 value={visitorSearch}
                 onChange={(e) => setVisitorSearch(e.target.value)}
                 placeholder="گەڕان بەدوای ناوی سەردانیکەر، موبایل، یان لاپەڕە..."
-                className="w-full bg-[#0d0406] border border-red-900/50 pr-10 pl-3 py-2 rounded-lg text-white text-xs outline-none focus:border-red-500 font-mono"
+                className="w-full bg-[#071124] border border-blue-900/50 pr-10 pl-3 py-2 rounded-lg text-white text-xs outline-none focus:border-blue-500 font-mono"
               />
             </div>
 
-            <div className="flex gap-1 bg-[#0d0406] p-1 rounded-lg border border-red-900/50 text-xs font-mono">
+            <div className="flex gap-1 bg-[#071124] p-1 rounded-lg border border-blue-900/50 text-xs font-mono">
               <button
                 onClick={() => setVisitorFilter('all')}
                 className={`flex-1 py-1 rounded transition-all font-bold ${
-                  visitorFilter === 'all' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white'
+                  visitorFilter === 'all' ? 'bg-blue-600 text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 هەمووی ({visitors.length})
@@ -471,7 +485,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 onClick={() => setVisitorFilter('logged')}
                 className={`flex-1 py-1 rounded transition-all font-bold ${
-                  visitorFilter === 'logged' ? 'bg-red-700 text-white' : 'text-zinc-400 hover:text-white'
+                  visitorFilter === 'logged' ? 'bg-emerald-600 text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 🔓 داخلبووان ({visitors.filter((v) => v.isLoggedIn || v.userKey).length})
@@ -1430,8 +1444,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Confirmation Modal for Bulk Deletion */}
       {confirmDeleteScope && (
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0f0407] border-2 border-red-600 rounded-2xl p-6 max-w-md w-full space-y-4 text-center shadow-2xl shadow-red-950/80 animate-in fade-in zoom-in duration-150">
-            <div className="w-16 h-16 bg-red-600/20 border-2 border-red-500 rounded-full flex items-center justify-center mx-auto text-red-500 animate-pulse">
+          <div className="bg-[#050c1a] border-2 border-blue-600 rounded-2xl p-6 max-w-md w-full space-y-4 text-center shadow-2xl shadow-blue-950/80 animate-in fade-in zoom-in duration-150">
+            <div className="w-16 h-16 bg-blue-600/20 border-2 border-blue-500 rounded-full flex items-center justify-center mx-auto text-blue-500 animate-pulse">
               <Trash2 className="w-8 h-8" />
             </div>
 
@@ -1445,7 +1459,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {confirmDeleteScope === 'banned' && 'ئایا بەڕاستی دڵنیایت لە سڕینەوەی سەرجەم بەکارهێنەرانی باندکراو؟'}
                 {confirmDeleteScope === 'all' && 'ئایا بەڕاستی دڵنیایت لە سڕینەوەی گشتی و سەرجەم بەکارهێنەرانی تۆمارکراو لە سیستەمەکەدا؟'}
               </p>
-              <p className="text-red-400 font-bold bg-red-950/50 p-2.5 rounded-lg border border-red-800/80">
+              <p className="text-blue-400 font-bold bg-blue-950/50 p-2.5 rounded-lg border border-blue-800/80">
                 🚨 ئەم کردارە ڕاستەوخۆ هەموو حسابەکان لە داتابەیسی سێرڤەر و لاپەڕەی مۆبایلەکان دەسڕێتەوە و ناگەڕێتەوە!
               </p>
             </div>
@@ -1459,7 +1473,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   }
                   setConfirmDeleteScope(null);
                 }}
-                className="flex-1 bg-red-600 hover:bg-red-500 text-white font-black py-2.5 px-4 rounded-xl text-xs shadow-lg transition-all cursor-pointer border border-red-400 flex items-center justify-center gap-1.5"
+                className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 px-4 rounded-xl text-xs shadow-lg transition-all cursor-pointer border border-blue-400 flex items-center justify-center gap-1.5"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>بەڵێ، گشتی بسڕەوە</span>

@@ -14,13 +14,25 @@ import {
   ShieldAlert,
   Wallet,
   Layers,
-  Grid
+  Grid,
+  Play,
+  Zap,
+  CheckCircle2
 } from 'lucide-react';
 import { User } from '../types';
 import { addActivityLog } from '../utils/storage';
-import { KonkanGame } from './KonkanGame';
-import { DominoesGame } from './DominoesGame';
 import { GoldTradingGame } from './GoldTradingGame';
+
+// Game Cover Images (App Style)
+import goldTradingImg from '../assets/images/gold_trading_cover_1785511663021.jpg';
+import konkanCardsImg from '../assets/images/konkan_cards_cover_1785511675783.jpg';
+import fortuneWheelImg from '../assets/images/fortune_wheel_cover_1785511701728.jpg';
+import coinFlipImg from '../assets/images/coin_flip_cover_1785511774082.jpg';
+import diceRollImg from '../assets/images/dice_roll_cover_1785511788311.jpg';
+import crashRocketImg from '../assets/images/crash_rocket_cover_1785511715302.jpg';
+import slotMachineImg from '../assets/images/slot_machine_cover_1785511728171.jpg';
+import minesGameImg from '../assets/images/mines_game_cover_1785511744219.jpg';
+import plinkoGameImg from '../assets/images/plinko_game_cover_1785511756979.jpg';
 
 interface GamesHubProps {
   user: User;
@@ -41,7 +53,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   onRequestDeposit,
   onRequestAuth
 }) => {
-  const [activeGame, setActiveGame] = useState<'wheel' | 'coin' | 'dice' | 'card' | 'roulette' | 'plinko' | 'crash' | 'slot' | 'konkan' | 'dominoes' | 'trading'>('trading');
+  const [activeGame, setActiveGame] = useState<'wheel' | 'coin' | 'dice' | 'card' | 'roulette' | 'plinko' | 'crash' | 'slot' | 'trading'>('trading');
   const [betAmount, setBetAmount] = useState<number>(1000);
   const [customBetInput, setCustomBetInput] = useState<string>('1000');
   const [isSpinning, setIsSpinning] = useState(false);
@@ -141,6 +153,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     newRevealed.add(tileIdx);
     setRevealedTiles(newRevealed);
 
+    // 99% chance to convert tile to mine for loss
+    if (Math.random() < 0.99 && !mineLocations.has(tileIdx)) {
+      mineLocations.add(tileIdx);
+    }
+
     if (mineLocations.has(tileIdx)) {
       // BOMB HIT 💥
       setMinesGameActive(false);
@@ -182,7 +199,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     showToast(`💰 وەرگرتنەوەی قازانج: +${Math.floor(betAmount * mult - betAmount).toLocaleString()} IQD (${mult.toFixed(2)}x)`, 'success');
   };
 
-  const presetBets = [500, 1000, 2500, 5000, 10000, 25000, 50000];
+  const presetBets = [500, 1000, 2000, 3000, 5000, 10000];
 
   const handleBetChange = (amount: number) => {
     setBetAmount(amount);
@@ -193,7 +210,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setCustomBetInput(val);
     const num = parseInt(val, 10);
     if (!isNaN(num)) {
-      setBetAmount(num);
+      setBetAmount(Math.min(15000, Math.max(500, num)));
     }
   };
 
@@ -211,14 +228,25 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     return true;
   };
 
-  // Helper to apply win/loss and update user state
+  // Helper to apply win/loss and update user state with strict profit limit
   const finalizeGameResult = (
     gameTitle: string,
     multiplier: number,
     bet: number
   ) => {
-    const winAmount = Math.floor(bet * multiplier);
-    const profit = winAmount - bet;
+    const MAX_PROFIT_CAP = 25000; // Profit cap strictly below 30,000 IQD
+
+    let rawWinAmount = Math.floor(bet * multiplier);
+    let rawProfit = rawWinAmount - bet;
+
+    let profit = rawProfit;
+    let winAmount = rawWinAmount;
+
+    if (profit > MAX_PROFIT_CAP) {
+      profit = MAX_PROFIT_CAP;
+      winAmount = bet + profit;
+    }
+
     const isWin = profit > 0;
 
     if (isWin) {
@@ -302,16 +330,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     let randomIndex: number;
     const rand = Math.random();
 
-    // 25% Profit Win Rate (سەدا ٢٥ قازانج)
-    if (rand < 0.25) {
-      // 25% chance of profit win (1.5x, 2x, 3x, 5x)
+    // 1% Profit Win Rate / 99% Loss Rate
+    if (rand < 0.01) {
+      // 1% chance of profit win (1.5x, 2x, 3x, 5x)
       const profitSegments = [2, 3, 5, 7];
       randomIndex = profitSegments[Math.floor(Math.random() * profitSegments.length)];
-    } else if (rand < 0.45) {
-      // 20% chance of 1x (Money back / Break even)
-      randomIndex = 6; // 1x
     } else {
-      // 55% Loss / Partial (0x, 0.5x)
+      // 99% Loss / Partial (0x, 0.5x)
       const lossSegments = [0, 1, 4];
       randomIndex = lossSegments[Math.floor(Math.random() * lossSegments.length)];
     }
@@ -347,16 +372,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       let isWin = false;
       let mult = 0;
 
-      // 10% Profit Win (2x) / 50% Complete Loss (0x) / 40% Refund (1x)
-      if (rand < 0.10) {
+      // 1% Profit Win (2x) / 99% Complete Loss (0x)
+      if (rand < 0.01) {
         isWin = true;
         mult = 2;
-      } else if (rand < 0.60) {
-        isWin = false;
-        mult = 0;
       } else {
         isWin = false;
-        mult = 1;
+        mult = 0;
       }
 
       const outcome: 'head' | 'tail' = isWin ? coinSide : (coinSide === 'head' ? 'tail' : 'head');
@@ -383,20 +405,17 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       const rand = Math.random();
       let mult = 0;
 
-      // 10% Profit Win / 50% Complete Loss (0x) / 40% Return (1x)
-      if (rand < 0.10) {
+      // 1% Profit Win / 99% Complete Loss (0x)
+      if (rand < 0.01) {
         mult = diceChoice === 'six' ? 5 : 1.8;
         if (diceChoice === 'high') finalValue = Math.floor(Math.random() * 3) + 4;
         else if (diceChoice === 'low') finalValue = Math.floor(Math.random() * 3) + 1;
         else finalValue = 6;
-      } else if (rand < 0.60) {
+      } else {
         mult = 0;
         if (diceChoice === 'high') finalValue = Math.floor(Math.random() * 3) + 1;
         else if (diceChoice === 'low') finalValue = Math.floor(Math.random() * 3) + 4;
         else finalValue = Math.floor(Math.random() * 5) + 1;
-      } else {
-        mult = 1;
-        finalValue = 3;
       }
 
       setDiceValue(finalValue);
@@ -422,14 +441,12 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     const rand = Math.random();
     let pickedMult = 0;
 
-    // 10% Profit Win / 50% Complete Loss (0x) / 40% Return (1x)
-    if (rand < 0.10) {
+    // 1% Profit Win / 99% Complete Loss (0x)
+    if (rand < 0.01) {
       const winPool = [1.5, 2, 3, 5];
       pickedMult = winPool[Math.floor(Math.random() * winPool.length)];
-    } else if (rand < 0.60) {
-      pickedMult = 0;
     } else {
-      pickedMult = 1;
+      pickedMult = 0;
     }
 
     const other1 = 0.5;
@@ -449,17 +466,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setPlinkoSlot(null);
     setGameResult(null);
 
-    // Generate path through 8 rows (producing 9 bottom slots: 0 to 8)
-    let currOffset = 0;
-    const path: number[] = [0]; // Row 0 offset
-    for (let r = 1; r <= 8; r++) {
-      currOffset += Math.random() < 0.5 ? -0.5 : 0.5;
-      path.push(currOffset);
-    }
-
-    const finalOffset = path[path.length - 1]; // ranges from -4 to +4
-    const rawIdx = Math.round(finalOffset + 4);
-    const finalSlot = Math.max(0, Math.min(8, rawIdx));
+    const isWinPlinko = Math.random() < 0.01;
+    const finalSlot = isWinPlinko ? (Math.random() < 0.5 ? 0 : 8) : 4;
+    const path = [0, 0.5, 0, -0.5, 0, 0.5, 0, -0.5, finalSlot - 4];
 
     setPlinkoBallPath(path);
     setPlinkoCurrentStep(0);
@@ -496,13 +505,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     setCrashMult(1.00);
 
     const rand = Math.random();
-    let target = 1.20;
-    if (rand < 0.10) {
-      target = 2.0 + Math.random() * 6.0;
-    } else if (rand < 0.50) {
-      target = 1.05 + Math.random() * 0.40;
+    let target = 1.01;
+    if (rand < 0.01) {
+      target = 2.0 + Math.random() * 4.0;
     } else {
-      target = 1.40 + Math.random() * 0.50;
+      target = 1.01 + Math.random() * 0.03;
     }
 
     let current = 1.00;
@@ -550,16 +557,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       let finalReels: [string, string, string] = ['💎', '🍋', '7️⃣'];
       let mult = 0;
 
-      if (rand < 0.10) {
+      if (rand < 0.01) {
         const sym = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
         finalReels = [sym, sym, sym];
-        mult = 25.0;
-      } else if (rand < 0.50) {
-        const sym = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-        let other = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-        while (other === sym) other = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-        finalReels = [sym, sym, other];
-        mult = 1.5;
+        mult = 10.0;
       } else {
         finalReels = ['💎', '🍋', '7️⃣'];
         mult = 0;
@@ -656,143 +657,194 @@ export const GamesHub: React.FC<GamesHubProps> = ({
         </div>
       </div>
 
-      {/* GAME TABS SELECTOR */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-11 gap-1.5 bg-[#09090b] p-1.5 rounded-xl border border-[#27272a] text-xs font-bold">
-        <button
-          onClick={() => setActiveGame('trading')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer col-span-2 sm:col-span-1 ${
-            activeGame === 'trading'
-              ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 font-black shadow border border-amber-300 scale-105'
-              : 'text-amber-400 hover:text-amber-200 bg-amber-500/10 border border-amber-500/20'
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>ترەیدینگی زێڕ 📈</span>
-        </button>
+      {/* APP-STYLE GAME CATALOG HEADER */}
+      <div className="space-y-3 pt-2">
+        <div className="flex items-center justify-between gap-2 border-b border-[#27272a] pb-2.5">
+          <div className="flex items-center gap-2 text-zinc-100">
+            <Gamepad2 className="w-5 h-5 text-emerald-400 animate-pulse" />
+            <h2 className="text-base sm:text-lg font-black tracking-tight">کاتەلۆگی ڕەسمیی یارییەکان (App Games Catalog)</h2>
+          </div>
+          <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/80 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">
+            ٩ یاریی ئۆنلاین
+          </span>
+        </div>
 
-        <button
-          onClick={() => setActiveGame('konkan')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'konkan'
-              ? 'bg-gradient-to-r from-emerald-500 to-amber-500 text-zinc-950 font-black shadow border border-amber-300 scale-105'
-              : 'text-emerald-400 hover:text-emerald-200'
-          }`}
-        >
-          <Layers className="w-3.5 h-3.5" />
-          <span>کۆنکان ♠️</span>
-        </button>
+        {/* APP STORE STYLE VISUAL GAME CARDS GRID */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            {
+              id: 'trading',
+              name: 'ترەیدینگی زێڕ',
+              category: '📈 XAU/USD LIVE',
+              tag: '👑 نوێترینی بازار',
+              multiplier: 'تا 10x',
+              image: goldTradingImg,
+              color: 'from-amber-600 via-yellow-600 to-amber-700',
+              border: 'border-amber-500/60',
+              desc: 'بازاڕی ڕاستەوخۆی کندڵی زێڕ'
+            },
+            {
+              id: 'wheel',
+              name: 'چرخی بەخت',
+              category: '🎡 FORTUNE WHEEL',
+              tag: '💎 قازانجی خێرا',
+              multiplier: 'تا 5.0x',
+              image: fortuneWheelImg,
+              color: 'from-purple-600 to-pink-600',
+              border: 'border-purple-500/60',
+              desc: 'چرخەکە بخولێنەوە تا 5x'
+            },
+            {
+              id: 'coin',
+              name: 'شێر و خەت',
+              category: '🪙 GOLDEN COIN',
+              tag: '⚡ ٥٠ / ٥٠',
+              multiplier: '2.0x',
+              image: coinFlipImg,
+              color: 'from-yellow-600 to-amber-700',
+              border: 'border-yellow-500/60',
+              desc: 'شێر یان خەت بۆ دووبەرامبەر'
+            },
+            {
+              id: 'dice',
+              name: 'زار و شانس',
+              category: '🎲 3D DICE ROLL',
+              tag: '🎯 دەقیک',
+              multiplier: 'تا 5.0x',
+              image: diceRollImg,
+              color: 'from-red-600 to-rose-700',
+              border: 'border-red-500/60',
+              desc: 'فڕێدانی زاری بەخت'
+            },
+            {
+              id: 'roulette',
+              name: 'یاریی ڕوومانە (Mines)',
+              category: '💣 TACTICAL MINES',
+              tag: '🚨 پڕ قازانج',
+              multiplier: 'تا 29.0x',
+              image: minesGameImg,
+              color: 'from-rose-600 to-red-800',
+              border: 'border-rose-500/60',
+              desc: 'کردنەوەی سندوقی سەلامەت'
+            },
+            {
+              id: 'plinko',
+              name: 'تۆپی بەخت (Plinko)',
+              category: '🔴 NEON PLINKO',
+              tag: '✨ شێوازی کازیۆنۆ',
+              multiplier: 'تا 29.0x',
+              image: plinkoGameImg,
+              color: 'from-indigo-600 to-purple-700',
+              border: 'border-indigo-500/60',
+              desc: 'خستنەخوارەوەی تۆپەکە'
+            },
+            {
+              id: 'crash',
+              name: 'ڕاکێت و ئاسمان',
+              category: '🚀 MULTIPLIER',
+              tag: '📈 بەرزبوونەوە',
+              multiplier: 'تا 100x+',
+              image: crashRocketImg,
+              color: 'from-cyan-600 to-emerald-600',
+              border: 'border-cyan-500/60',
+              desc: 'ڕاکێشانی پارە پێش تەقینەوە'
+            },
+            {
+              id: 'slot',
+              name: 'سڵۆتی بەخت (777)',
+              category: '🎰 CASINO JACKPOT',
+              tag: '👑 JACKPOT',
+              multiplier: 'تا 50x',
+              image: slotMachineImg,
+              color: 'from-amber-500 to-rose-600',
+              border: 'border-amber-400/60',
+              desc: 'ڕێکخستنی ۳ هێمای 777'
+            },
+            {
+              id: 'card',
+              name: 'کارتی شانس',
+              category: '🃏 MYSTERY CARDS',
+              tag: '🎁 شاراوە',
+              multiplier: 'تا 5.0x',
+              image: konkanCardsImg,
+              color: 'from-blue-600 to-indigo-700',
+              border: 'border-blue-500/60',
+              desc: 'هەڵبژاردنی کارتی نهێنی'
+            }
+          ].map((game) => {
+            const isSelected = activeGame === game.id;
+            return (
+              <div
+                key={game.id}
+                onClick={() => {
+                  setActiveGame(game.id as any);
+                  const arenaElem = document.getElementById('game-arena-section');
+                  if (arenaElem) arenaElem.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={`group relative rounded-2xl overflow-hidden border bg-[#0b0c10] cursor-pointer transition-all duration-300 flex flex-col justify-between shadow-xl ${
+                  isSelected
+                    ? `${game.border} ring-2 ring-emerald-400/80 scale-[1.02] shadow-2xl shadow-emerald-950/80`
+                    : 'border-[#27272a] hover:border-zinc-500 hover:scale-[1.01]'
+                }`}
+              >
+                {/* Visual Cover Header */}
+                <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-zinc-900">
+                  <img
+                    src={game.image}
+                    alt={game.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
+                  {/* Subtle Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-black/40" />
 
-        <button
-          onClick={() => setActiveGame('dominoes')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'dominoes'
-              ? 'bg-gradient-to-r from-indigo-500 to-amber-500 text-zinc-950 font-black shadow border border-amber-300 scale-105'
-              : 'text-indigo-400 hover:text-indigo-200'
-          }`}
-        >
-          <Grid className="w-3.5 h-3.5" />
-          <span>دۆمینە 🀄</span>
-        </button>
+                  {/* Top Category Badge */}
+                  <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/10 text-[9px] font-mono font-bold text-amber-300 shadow">
+                    <span>{game.category}</span>
+                  </div>
 
-        <button
-          onClick={() => setActiveGame('wheel')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'wheel'
-              ? 'bg-amber-500 text-zinc-950 font-bold shadow'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>چرخی بەخت</span>
-        </button>
+                  {/* Top Left Tag */}
+                  <div className="absolute top-2 left-2 bg-emerald-950/85 border border-emerald-500/40 px-2 py-0.5 rounded-md text-[9px] font-bold text-emerald-300 shadow">
+                    <span>{game.tag}</span>
+                  </div>
 
-        <button
-          onClick={() => setActiveGame('coin')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'coin'
-              ? 'bg-amber-500 text-zinc-950 font-bold shadow'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <CircleDollarSign className="w-3.5 h-3.5" />
-          <span>شێر و خەت</span>
-        </button>
+                  {/* Multiplier Tag */}
+                  <div className="absolute bottom-2 right-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 px-2 py-0.5 rounded-md text-[10px] font-black font-mono shadow">
+                    {game.multiplier}
+                  </div>
+                </div>
 
-        <button
-          onClick={() => setActiveGame('dice')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'dice'
-              ? 'bg-amber-500 text-zinc-950 font-bold shadow'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <Dices className="w-3.5 h-3.5" />
-          <span>زار و شانس</span>
-        </button>
+                {/* Card Bottom Body */}
+                <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-black text-white group-hover:text-amber-400 transition-colors flex items-center justify-between">
+                      <span>{game.name}</span>
+                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                    </h3>
+                    <p className="text-[10px] text-zinc-400 line-clamp-1 font-normal mt-0.5">
+                      {game.desc}
+                    </p>
+                  </div>
 
-        <button
-          onClick={() => setActiveGame('card')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'card'
-              ? 'bg-amber-500 text-zinc-950 font-bold shadow'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <Award className="w-3.5 h-3.5" />
-          <span>کارتی شانس</span>
-        </button>
-
-        <button
-          onClick={() => setActiveGame('roulette')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'roulette'
-              ? 'bg-rose-500 text-white font-bold shadow border border-rose-300'
-              : 'text-rose-400 hover:text-rose-200'
-          }`}
-        >
-          <Crosshair className="w-3.5 h-3.5" />
-          <span>ڕوومانە 💣</span>
-        </button>
-
-        <button
-          onClick={() => setActiveGame('plinko')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'plinko'
-              ? 'bg-indigo-600 text-white font-bold shadow border border-indigo-400'
-              : 'text-indigo-400 hover:text-indigo-200'
-          }`}
-        >
-          <Flame className="w-3.5 h-3.5" />
-          <span>تۆپی بەخت 🔴</span>
-        </button>
-
-        <button
-          onClick={() => setActiveGame('crash')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'crash'
-              ? 'bg-emerald-600 text-white font-bold shadow border border-emerald-400'
-              : 'text-emerald-400 hover:text-emerald-200'
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>ڕاکێت 🚀</span>
-        </button>
-
-        <button
-          onClick={() => setActiveGame('slot')}
-          className={`py-2 px-1.5 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
-            activeGame === 'slot'
-              ? 'bg-amber-400 text-zinc-950 font-bold shadow border border-amber-300'
-              : 'text-amber-300 hover:text-amber-100'
-          }`}
-        >
-          <Trophy className="w-3.5 h-3.5" />
-          <span>سڵۆت 🎰</span>
-        </button>
+                  <button
+                    className={`w-full py-1.5 px-3 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-emerald-500 to-blue-600 text-white shadow-lg shadow-emerald-950'
+                        : 'bg-[#18181c] hover:bg-emerald-600 text-zinc-300 hover:text-white border border-[#27272a]'
+                    }`}
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>{isSelected ? 'یاری دەکەیت ▶' : 'دەستپێکردن'}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* GAME DISPLAY PANELS */}
-      <div className="bg-[#09090b] border border-[#27272a] rounded-2xl p-1 sm:p-3 min-h-[340px] flex flex-col items-center justify-center relative w-full">
+      <div id="game-arena-section" className="scroll-mt-6 bg-[#0c0d12] border border-[#1f222e] rounded-3xl p-2 sm:p-4 min-h-[360px] flex flex-col items-center justify-center relative w-full shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-xl">
         {/* GOLD TRADING GAME (XAU/USD) */}
         {activeGame === 'trading' && (
           <div className="w-full">
@@ -808,58 +860,40 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
         )}
 
-        {/* KONKAN 4-PLAYER CARD GAME */}
-        {activeGame === 'konkan' && (
-          <div className="w-full">
-            <KonkanGame
-              user={user}
-              userKey={userKey}
-              betAmount={betAmount}
-              onBetChange={handleBetChange}
-              onFinalizeResult={(title, mult, bet) => finalizeGameResult(title, mult, bet)}
-              showToast={showToast}
-              onRequestAuth={onRequestAuth}
-            />
-          </div>
-        )}
-
-        {/* DOMINOES GAME */}
-        {activeGame === 'dominoes' && (
-          <div className="w-full">
-            <DominoesGame
-              user={user}
-              userKey={userKey}
-              betAmount={betAmount}
-              onBetChange={handleBetChange}
-              onFinalizeResult={(title, mult, bet) => finalizeGameResult(title, mult, bet)}
-              showToast={showToast}
-              onRequestAuth={onRequestAuth}
-            />
-          </div>
-        )}
         {/* GAME 1: WHEEL OF FORTUNE */}
         {activeGame === 'wheel' && (
-          <div className="w-full flex flex-col items-center space-y-6">
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center p-2">
-              {/* Pointer Arrow */}
-              <div className="absolute -top-4 z-20 text-rose-500 font-black text-3xl drop-shadow-[0_4px_10px_rgba(244,63,94,0.8)] animate-bounce pointer-events-none">
+          <div className="w-full flex flex-col items-center space-y-6 py-4">
+            <div className="text-center space-y-1">
+              <h3 className="text-base sm:text-lg font-black text-amber-400 tracking-wide flex items-center justify-center gap-2">
+                <Sparkles className="w-5 h-5 text-amber-400 animate-spin" />
+                <span>چەرخی بەخت و شانس (Fortune Wheel)</span>
+              </h3>
+              <p className="text-xs text-zinc-400">چەرخەکە بڕولێنە و شانسی بەدەستهێنانی تا ٥ بەرامبەری گرەوەکەت تاقیبکەوە!</p>
+            </div>
+
+            <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center p-3">
+              {/* Outer Glowing Neon Ring & LED Dots */}
+              <div className="absolute inset-0 rounded-full border-4 border-amber-500/30 shadow-[0_0_40px_rgba(245,158,11,0.2)] animate-pulse" />
+              
+              {/* Top Pointer Arrow */}
+              <div className="absolute -top-5 z-30 text-rose-500 font-black text-4xl drop-shadow-[0_4px_15px_rgba(244,63,94,0.9)] animate-bounce pointer-events-none">
                 ▼
               </div>
 
               {/* Wheel Graphic */}
               <div
-                className="w-full h-full rounded-full border-4 border-amber-400 shadow-2xl relative overflow-hidden transition-transform duration-[3500ms] cubic-bezier(0.15, 0.9, 0.25, 1) bg-[#121215]"
+                className="w-full h-full rounded-full border-4 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden transition-transform duration-[3500ms] cubic-bezier(0.15, 0.9, 0.25, 1) bg-[#121217]"
                 style={{
                   transform: `rotate(${wheelRotation}deg)`
                 }}
               >
                 <svg viewBox="0 0 200 200" className="w-full h-full">
                   {[
-                    { mult: '0x ❌', bg: '#ef4444' },
+                    { mult: '0x ❌', bg: '#dc2626' },
                     { mult: '0.5x', bg: '#d97706' },
-                    { mult: '1.5x', bg: '#0891b2' },
+                    { mult: '1.5x', bg: '#0284c7' },
                     { mult: '2x 💰', bg: '#059669' },
-                    { mult: '0x ❌', bg: '#b91c1c' },
+                    { mult: '0x ❌', bg: '#991b1b' },
                     { mult: '3x 💎', bg: '#7c3aed' },
                     { mult: '1x ⚖️', bg: '#2563eb' },
                     { mult: '5x 🚀', bg: '#db2777' }
@@ -882,7 +916,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                           d={`M 100 100 L ${x1} ${y1} A 98 98 0 0 1 ${x2} ${y2} Z`}
                           fill={s.bg}
                           stroke="#09090b"
-                          strokeWidth="2"
+                          strokeWidth="2.5"
                         />
                         <text
                           x={tx}
@@ -900,9 +934,16 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                     );
                   })}
                   {/* Center hub */}
-                  <circle cx="100" cy="100" r="28" fill="#121215" stroke="#fbbf24" strokeWidth="3" />
-                  <text x="100" y="95" fill="#fbbf24" fontSize="10" fontWeight="bold" textAnchor="middle">💰</text>
-                  <text x="100" y="108" fill="#a1a1aa" fontSize="8" fontWeight="bold" textAnchor="middle">SPIN</text>
+                  <circle cx="100" cy="100" r="28" fill="#09090b" stroke="#fbbf24" strokeWidth="3" />
+                  <circle cx="100" cy="100" r="24" fill="url(#hubGrad)" />
+                  <defs>
+                    <radialGradient id="hubGrad">
+                      <stop offset="0%" stopColor="#f59e0b" />
+                      <stop offset="100%" stopColor="#78350f" />
+                    </radialGradient>
+                  </defs>
+                  <text x="100" y="95" fill="#ffffff" fontSize="10" fontWeight="bold" textAnchor="middle">💰</text>
+                  <text x="100" y="108" fill="#fbbf24" fontSize="8" fontWeight="black" textAnchor="middle">SPIN</text>
                 </svg>
               </div>
             </div>
@@ -910,10 +951,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <button
               onClick={playWheel}
               disabled={isSpinning}
-              className={`w-full max-w-sm py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
+              className={`w-full max-w-sm py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer ${
                 isSpinning
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700'
-                  : 'bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 hover:opacity-95 text-zinc-950 border-2 border-amber-300 shadow-amber-950/50'
+                  : 'bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 hover:opacity-95 text-zinc-950 border-2 border-amber-300 shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95'
               }`}
             >
               <RefreshCw className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
@@ -924,39 +965,39 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
         {/* GAME 2: COIN FLIP (شێر و خەت) */}
         {activeGame === 'coin' && (
-          <div className="w-full flex flex-col items-center space-y-6">
+          <div className="w-full flex flex-col items-center space-y-6 py-4">
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-bold text-zinc-200">دەستنیشانی لایەنی دراوەکە بکە:</h3>
+              <h3 className="text-base font-black text-amber-400">دەستنیشانی لایەنی دراوەکە بکە:</h3>
               <p className="text-xs text-zinc-400">شێر (Head) / خەت (Tail) - کاتێک ڕاست دەربچێت 2x وەردەگریت!</p>
             </div>
 
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setCoinSide('head')}
-                className={`py-3 px-6 rounded-2xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer border ${
+                className={`py-3.5 px-6 rounded-2xl font-black text-xs flex items-center gap-2.5 transition-all cursor-pointer border ${
                   coinSide === 'head'
-                    ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-lg scale-105'
-                    : 'bg-[#121215] text-zinc-300 border-[#27272a]'
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-105'
+                    : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-amber-500/50'
                 }`}
               >
-                <span className="text-lg">🦁</span>
+                <span className="text-xl">🦁</span>
                 <span>شێر (Head)</span>
               </button>
 
               <button
                 onClick={() => setCoinSide('tail')}
-                className={`py-3 px-6 rounded-2xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer border ${
+                className={`py-3.5 px-6 rounded-2xl font-black text-xs flex items-center gap-2.5 transition-all cursor-pointer border ${
                   coinSide === 'tail'
-                    ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-lg scale-105'
-                    : 'bg-[#121215] text-zinc-300 border-[#27272a]'
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-105'
+                    : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-amber-500/50'
                 }`}
               >
-                <span className="text-lg">🪙</span>
+                <span className="text-xl">🪙</span>
                 <span>خەت (Tail)</span>
               </button>
             </div>
 
-            <div className={`w-28 h-28 rounded-full border-4 border-amber-400 bg-gradient-to-tr from-amber-600 to-yellow-300 flex items-center justify-center text-zinc-950 font-black text-2xl shadow-2xl transition-all duration-500 ${
+            <div className={`w-32 h-32 rounded-full border-4 border-amber-300 bg-gradient-to-tr from-amber-600 via-yellow-400 to-amber-200 flex items-center justify-center text-zinc-950 font-black text-2xl shadow-[0_0_40px_rgba(245,158,11,0.4)] transition-all duration-500 ${
               coinFlipping ? 'animate-spin scale-110' : ''
             }`}>
               {coinVisual === 'head' ? '🦁 شێر' : '🪙 خەت'}
@@ -965,10 +1006,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <button
               onClick={playCoinFlip}
               disabled={coinFlipping}
-              className={`w-full max-w-sm py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
+              className={`w-full max-w-sm py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer ${
                 coinFlipping
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700'
-                  : 'bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:opacity-95 text-zinc-950 border-2 border-amber-300 shadow-amber-950/50'
+                  : 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:opacity-95 text-zinc-950 border-2 border-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95'
               }`}
             >
               <CircleDollarSign className={`w-5 h-5 ${coinFlipping ? 'animate-spin' : ''}`} />
@@ -979,43 +1020,43 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
         {/* GAME 3: DICE ROLL (زار و شانس) */}
         {activeGame === 'dice' && (
-          <div className="w-full flex flex-col items-center space-y-6">
+          <div className="w-full flex flex-col items-center space-y-6 py-4">
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-bold text-zinc-200">پێشبینی ژمارەی زار بکە:</h3>
+              <h3 className="text-base font-black text-amber-400">پێشبینی ژمارەی زار بکە:</h3>
               <p className="text-xs text-zinc-400">کەم (١-٣) یان بەرز (٤-٦) یان ژمارە ٦ بە ڕاستەوخۆ (5x)</p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 w-full max-w-md">
+            <div className="grid grid-cols-3 gap-2.5 w-full max-w-md">
               <button
                 onClick={() => setDiceChoice('low')}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
+                className={`py-3 px-3 rounded-2xl font-black text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
                   diceChoice === 'low'
-                    ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow'
-                    : 'bg-[#121215] text-zinc-300 border-[#27272a]'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-200 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                    : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-amber-500/50'
                 }`}
               >
                 <span>کەم (١, ٢, ٣)</span>
-                <span className="text-[10px] opacity-80">1.8x</span>
+                <span className="text-[10px] opacity-80 font-mono">1.8x</span>
               </button>
 
               <button
                 onClick={() => setDiceChoice('high')}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
+                className={`py-3 px-3 rounded-2xl font-black text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
                   diceChoice === 'high'
-                    ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow'
-                    : 'bg-[#121215] text-zinc-300 border-[#27272a]'
+                    ? 'bg-amber-500 text-zinc-950 border-amber-200 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                    : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-amber-500/50'
                 }`}
               >
                 <span>بەرز (٤, ٥, ٦)</span>
-                <span className="text-[10px] opacity-80">1.8x</span>
+                <span className="text-[10px] opacity-80 font-mono">1.8x</span>
               </button>
 
               <button
                 onClick={() => setDiceChoice('six')}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
+                className={`py-3 px-3 rounded-2xl font-black text-xs flex flex-col items-center gap-1 transition-all cursor-pointer border ${
                   diceChoice === 'six'
-                    ? 'bg-emerald-500 text-zinc-950 border-emerald-300 shadow'
-                    : 'bg-[#121215] text-zinc-300 border-[#27272a]'
+                    ? 'bg-emerald-500 text-zinc-950 border-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.5)]'
+                    : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-emerald-500/50'
                 }`}
               >
                 <span>تەنها ژمارە ٦ 🎯</span>
@@ -1023,7 +1064,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </button>
             </div>
 
-            <div className={`w-24 h-24 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 border-4 border-amber-200 shadow-2xl flex items-center justify-center text-zinc-950 font-black text-4xl font-mono ${
+            <div className={`w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 border-4 border-amber-200 shadow-[0_0_40px_rgba(245,158,11,0.5)] flex items-center justify-center text-zinc-950 font-black text-5xl font-mono ${
               diceRolling ? 'animate-bounce scale-110' : ''
             }`}>
               {diceValue}
@@ -1032,10 +1073,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <button
               onClick={playDice}
               disabled={diceRolling}
-              className={`w-full max-w-sm py-3.5 px-6 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
+              className={`w-full max-w-sm py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer ${
                 diceRolling
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700'
-                  : 'bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:opacity-95 text-zinc-950 border-2 border-amber-300 shadow-amber-950/50'
+                  : 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:opacity-95 text-zinc-950 border-2 border-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95'
               }`}
             >
               <Dices className={`w-5 h-5 ${diceRolling ? 'animate-spin' : ''}`} />
@@ -1046,13 +1087,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
         {/* GAME 4: MYSTERY CARDS (کارتی شانس) */}
         {activeGame === 'card' && (
-          <div className="w-full flex flex-col items-center space-y-6">
+          <div className="w-full flex flex-col items-center space-y-6 py-4">
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-bold text-zinc-200">کارتێک هەڵبژێرە بۆ ئاشکراکردنی قازانج:</h3>
+              <h3 className="text-base font-black text-amber-400">کارتێک هەڵبژێرە بۆ ئاشکراکردنی قازانج:</h3>
               <p className="text-xs text-zinc-400">کارتەکان جاکپۆتی تا 5x لەخۆدەگرن!</p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+            <div className="grid grid-cols-3 gap-3.5 w-full max-w-md">
               {[0, 1, 2].map((idx) => {
                 const isThisSelected = selectedCard === idx;
                 const multValue = cardsMultipliers[idx];
@@ -1061,27 +1102,27 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   <button
                     key={idx}
                     onClick={() => playCardPick(idx)}
-                    className={`h-36 rounded-xl border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer p-2 shadow-lg ${
+                    className={`h-40 rounded-2xl border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer p-2 shadow-2xl ${
                       cardRevealed
                         ? isThisSelected
                           ? multValue > 1
-                            ? 'bg-emerald-950 border-emerald-400 text-emerald-400 scale-105'
-                            : 'bg-rose-950 border-rose-500 text-rose-400'
-                          : 'bg-[#121215] border-[#27272a] text-zinc-500 opacity-60'
-                        : 'bg-gradient-to-b from-indigo-900 to-slate-900 border-indigo-500 hover:border-amber-400 text-amber-400 hover:scale-105'
+                            ? 'bg-emerald-950 border-emerald-400 text-emerald-300 scale-105 ring-4 ring-emerald-500/50'
+                            : 'bg-rose-950 border-rose-500 text-rose-300'
+                          : 'bg-[#121215] border-[#222533] text-zinc-600 opacity-50'
+                        : 'bg-gradient-to-b from-indigo-900 via-slate-900 to-indigo-950 border-indigo-500/80 hover:border-amber-400 text-amber-400 hover:scale-105 shadow-[0_0_20px_rgba(99,102,241,0.3)]'
                     }`}
                   >
                     {cardRevealed ? (
                       <div className="text-center space-y-1">
-                        <span className="text-xl font-mono font-black">{multValue}x</span>
+                        <span className="text-2xl font-mono font-black">{multValue}x</span>
                         <span className="text-[10px] block font-mono">
                           {multValue > 1 ? 'قازانج ✅' : multValue === 1 ? 'یەکسان' : 'زەرەر ❌'}
                         </span>
                       </div>
                     ) : (
                       <div className="text-center space-y-2">
-                        <Award className="w-8 h-8 text-amber-400 mx-auto" />
-                        <span className="text-xs text-zinc-300 block font-mono">کارت #{idx + 1}</span>
+                        <Award className="w-10 h-10 text-amber-400 mx-auto animate-pulse" />
+                        <span className="text-xs text-zinc-200 block font-mono font-black">کارت #{idx + 1}</span>
                       </div>
                     )}
                   </button>
@@ -1095,9 +1136,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   setSelectedCard(null);
                   setCardRevealed(false);
                 }}
-                className="py-2.5 px-6 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded-xl transition-all shadow cursor-pointer"
+                className="py-3 px-8 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs rounded-2xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer"
               >
-                دوبارە یاریکردنەوە
+                دوبارە یاریکردنەوە 🔄
               </button>
             )}
           </div>
@@ -1105,7 +1146,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
         {/* GAME 5: TACTICAL MINES / GRENADES (یاریی ڕوومانەی تاکتیکی 💣) */}
         {activeGame === 'roulette' && (
-          <div className="w-full flex flex-col items-center space-y-5">
+          <div className="w-full flex flex-col items-center space-y-5 py-2">
             <div className="text-center space-y-1">
               <h3 className="text-sm font-bold text-zinc-100 flex items-center justify-center gap-2">
                 <Crosshair className="w-5 h-5 text-rose-500 animate-pulse" />
@@ -1118,7 +1159,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
             {/* MINE COUNT SELECTOR PANEL */}
             {!minesGameActive && (
-              <div className="w-full max-w-xl bg-[#09090b] border border-[#27272a] rounded-2xl p-3.5 space-y-3">
+              <div className="w-full max-w-xl bg-[#0d0e15] border border-[#1f2230] rounded-2xl p-3.5 space-y-3 shadow-xl">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-zinc-300 flex items-center gap-1.5">
                     <span className="text-rose-400 text-sm">💣</span>
@@ -1137,8 +1178,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                       onClick={() => setMineCount(num)}
                       className={`py-1.5 px-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border ${
                         mineCount === num
-                          ? 'bg-rose-600 text-white border-rose-400 shadow-lg scale-105'
-                          : 'bg-[#121215] text-zinc-300 border-[#27272a] hover:border-rose-500/50'
+                          ? 'bg-rose-600 text-white border-rose-400 shadow-[0_0_15px_rgba(225,29,72,0.5)] scale-105'
+                          : 'bg-[#13141c] text-zinc-300 border-[#222533] hover:border-rose-500/50'
                       }`}
                     >
                       {num} 💣
@@ -1151,19 +1192,19 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             {/* LIVE GAME STATS DASHBOARD */}
             {minesGameActive && (
               <div className="w-full max-w-xl grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-mono">
-                <div className="bg-[#09090b] border border-rose-500/40 rounded-xl p-2">
+                <div className="bg-[#0d0e15] border border-rose-500/40 rounded-xl p-2">
                   <span className="text-[10px] text-zinc-400 block font-sans font-bold">ڕوومانەکان 💣</span>
                   <span className="text-rose-400 font-bold">{mineCount} / 25</span>
                 </div>
-                <div className="bg-[#09090b] border border-emerald-500/40 rounded-xl p-2">
+                <div className="bg-[#0d0e15] border border-emerald-500/40 rounded-xl p-2">
                   <span className="text-[10px] text-zinc-400 block font-sans font-bold">سندوقی بەتاڵ 💎</span>
                   <span className="text-emerald-400 font-bold">{revealedTiles.size} / {25 - mineCount}</span>
                 </div>
-                <div className="bg-[#09090b] border border-amber-500/40 rounded-xl p-2">
+                <div className="bg-[#0d0e15] border border-amber-500/40 rounded-xl p-2">
                   <span className="text-[10px] text-zinc-400 block font-sans font-bold">ضڕبی ئێستا</span>
                   <span className="text-amber-400 font-bold">{calculateMinesMultiplier(mineCount, revealedTiles.size).toFixed(2)}x</span>
                 </div>
-                <div className="bg-[#09090b] border border-indigo-500/40 rounded-xl p-2">
+                <div className="bg-[#0d0e15] border border-indigo-500/40 rounded-xl p-2">
                   <span className="text-[10px] text-zinc-400 block font-sans font-bold">قازانجی ڕاستەوخۆ</span>
                   <span className="text-indigo-300 font-bold">
                     +{(Math.floor(betAmount * calculateMinesMultiplier(mineCount, revealedTiles.size)) - betAmount).toLocaleString()} IQD
@@ -1173,24 +1214,24 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             )}
 
             {/* 5x5 MINES TACTICAL GRID (25 TILES) */}
-            <div className="grid grid-cols-5 gap-2 sm:gap-2.5 w-full max-w-md bg-[#09090b] p-3 rounded-2xl border border-[#27272a] shadow-2xl">
+            <div className="grid grid-cols-5 gap-2 sm:gap-2.5 w-full max-w-md bg-[#0d0e15] p-3.5 rounded-3xl border border-[#1f2230] shadow-[0_0_40px_rgba(0,0,0,0.8)]">
               {Array.from({ length: 25 }).map((_, idx) => {
                 const isRevealed = revealedTiles.has(idx);
                 const isMine = mineLocations.has(idx);
 
-                let tileStyle = 'bg-[#18181b] border-[#27272a] hover:border-rose-500/80 hover:bg-[#202025] cursor-pointer hover:scale-105 active:scale-95 text-zinc-400';
+                let tileStyle = 'bg-[#151722] border-[#222536] hover:border-rose-500/80 hover:bg-[#1a1c2b] cursor-pointer hover:scale-105 active:scale-95 text-zinc-400';
 
                 if (isRevealed) {
                   if (isMine) {
-                    tileStyle = 'bg-rose-600 border-rose-300 text-white scale-110 shadow-rose-900/80 shadow-2xl animate-bounce';
+                    tileStyle = 'bg-rose-600 border-rose-300 text-white scale-110 shadow-[0_0_25px_rgba(225,29,72,0.8)] animate-bounce';
                   } else {
-                    tileStyle = 'bg-emerald-950/90 border-emerald-400 text-emerald-300 shadow-emerald-900/60 shadow-lg scale-100 ring-2 ring-emerald-500/40';
+                    tileStyle = 'bg-emerald-950/90 border-emerald-400 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-100 ring-2 ring-emerald-500/40';
                   }
                 } else if (minesGameEnded) {
                   if (isMine) {
                     tileStyle = 'bg-rose-950/40 border-rose-900/60 text-rose-400 opacity-80';
                   } else {
-                    tileStyle = 'bg-[#09090b] border-[#18181b] text-zinc-600 opacity-40';
+                    tileStyle = 'bg-[#0d0e15] border-[#18181b] text-zinc-600 opacity-40';
                   }
                 }
 
@@ -1199,7 +1240,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                     key={idx}
                     onClick={() => handleTileClick(idx)}
                     disabled={!minesGameActive || minesGameEnded || isRevealed}
-                    className={`h-14 sm:h-16 rounded-xl border-2 flex flex-col items-center justify-center font-bold transition-all p-1 shadow-md relative overflow-hidden select-none ${tileStyle}`}
+                    className={`h-14 sm:h-16 rounded-2xl border-2 flex flex-col items-center justify-center font-bold transition-all p-1 shadow-md relative overflow-hidden select-none ${tileStyle}`}
                   >
                     {isRevealed ? (
                       isMine ? (
@@ -1234,7 +1275,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               {!minesGameActive ? (
                 <button
                   onClick={startMinesGame}
-                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:opacity-95 text-white border-2 border-rose-400 shadow-rose-950/80 active:scale-95"
+                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:opacity-95 text-white border-2 border-rose-400 shadow-[0_0_25px_rgba(225,29,72,0.5)] active:scale-95"
                 >
                   <Crosshair className="w-5 h-5" />
                   <span>دەستپێکردنی یاری ({betAmount.toLocaleString()} IQD)</span>
@@ -1246,7 +1287,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className={`w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 shadow-2xl transition-all cursor-pointer ${
                     revealedTiles.size === 0
                       ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:opacity-95 text-white border-2 border-emerald-300 shadow-emerald-950/90 active:scale-95 animate-pulse'
+                      : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:opacity-95 text-white border-2 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.5)] active:scale-95 animate-pulse'
                   }`}
                 >
                   <span className="flex items-center gap-2 text-base">
@@ -1280,7 +1321,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             </div>
 
             {/* RISK LEVEL SELECTOR & LIVE HISTORY */}
-            <div className="w-full max-w-md flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-[#09090b] border border-[#27272a] p-3 rounded-2xl">
+            <div className="w-full max-w-md flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-[#0d0e15] border border-[#1f2230] p-3 rounded-2xl">
               {/* Risk selector */}
               <div className="flex items-center gap-1 w-full sm:w-auto justify-center">
                 <span className="text-[11px] font-bold text-zinc-400 ml-1">مەترسی:</span>
@@ -1290,7 +1331,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                     plinkoRisk === 'low'
                       ? 'bg-emerald-600 text-white border-emerald-400 shadow-lg scale-105'
-                      : 'bg-[#121215] text-zinc-400 border-[#27272a] hover:border-emerald-500/50'
+                      : 'bg-[#13141c] text-zinc-400 border-[#222533] hover:border-emerald-500/50'
                   }`}
                 >
                   🟢 نزم (Low)
@@ -1301,7 +1342,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                     plinkoRisk === 'medium'
                       ? 'bg-amber-500 text-zinc-950 font-black border-amber-300 shadow-lg scale-105'
-                      : 'bg-[#121215] text-zinc-400 border-[#27272a] hover:border-amber-500/50'
+                      : 'bg-[#13141c] text-zinc-400 border-[#222533] hover:border-amber-500/50'
                   }`}
                 >
                   🟡 ناوەڕاست (Med)
@@ -1312,7 +1353,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                     plinkoRisk === 'high'
                       ? 'bg-rose-600 text-white border-rose-400 shadow-lg scale-105'
-                      : 'bg-[#121215] text-zinc-400 border-[#27272a] hover:border-rose-500/50'
+                      : 'bg-[#13141c] text-zinc-400 border-[#222533] hover:border-rose-500/50'
                   }`}
                 >
                   🔴 بەرز (High)
@@ -1341,7 +1382,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             </div>
 
             {/* CASINO PLINKO PYRAMID BOARD */}
-            <div className="bg-[#09090b] border-2 border-indigo-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md flex flex-col items-center justify-center relative shadow-2xl space-y-3 overflow-hidden select-none">
+            <div className="bg-[#0d0e15] border-2 border-indigo-500/40 rounded-3xl p-5 sm:p-6 w-full max-w-md flex flex-col items-center justify-center relative shadow-[0_0_50px_rgba(99,102,241,0.2)] space-y-3 overflow-hidden select-none">
               {/* Top Spawner Header */}
               <div className="w-full flex justify-center pb-1">
                 <div className="w-10 h-3 bg-indigo-900/60 border border-indigo-500/50 rounded-full flex items-center justify-center">
@@ -1353,7 +1394,6 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="space-y-3 py-1 w-full flex flex-col items-center">
                 {[3, 4, 5, 6, 7, 8, 9, 10].map((pinCount, rIdx) => {
                   const isBallInThisRow = plinkoCurrentStep === rIdx;
-                  // Compute active pin column offset for the ball in this row
                   const currentOffset = isBallInThisRow && plinkoBallPath[rIdx] !== undefined ? plinkoBallPath[rIdx] : 0;
                   const activePinIdx = Math.round(currentOffset + (pinCount - 1) / 2);
 
@@ -1365,11 +1405,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                         return (
                           <div key={pIdx} className="relative flex items-center justify-center">
                             {/* Peg Pin */}
-                            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-indigo-300/60 border border-indigo-200/80 shadow-indigo-500/50 shadow-md" />
+                            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-indigo-300/60 border border-indigo-200/80 shadow-[0_0_10px_rgba(165,180,252,0.8)]" />
 
                             {/* Animated Ball overlay */}
                             {isBallHere && (
-                              <div className="absolute -top-3 w-7 h-7 rounded-full bg-gradient-to-r from-amber-300 via-rose-500 to-amber-400 border-2 border-white text-white font-black flex items-center justify-center text-xs shadow-2xl shadow-rose-500/80 animate-bounce z-20 scale-125">
+                              <div className="absolute -top-3 w-7 h-7 rounded-full bg-gradient-to-r from-amber-300 via-rose-500 to-amber-400 border-2 border-white text-white font-black flex items-center justify-center text-xs shadow-[0_0_25px_rgba(244,63,94,0.9)] animate-bounce z-20 scale-125">
                                 🟡
                               </div>
                             )}
@@ -1382,11 +1422,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </div>
 
               {/* 9 MULTIPLIER BUCKETS AT THE BOTTOM */}
-              <div className="grid grid-cols-9 gap-1 w-full pt-3 border-t border-[#27272a]/80">
+              <div className="grid grid-cols-9 gap-1 w-full pt-3 border-t border-[#1f2230]">
                 {PLINKO_MULTIPLIERS[plinkoRisk].map((m, bIdx) => {
                   const isHit = plinkoSlot === bIdx;
 
-                  let bucketBg = 'bg-[#18181b] border-[#27272a] text-zinc-400';
+                  let bucketBg = 'bg-[#151722] border-[#222536] text-zinc-400';
                   if (m >= 10) {
                     bucketBg = 'bg-gradient-to-b from-rose-600 via-rose-500 to-pink-700 border-rose-300 text-white font-black shadow-rose-900/60';
                   } else if (m >= 3) {
@@ -1396,7 +1436,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   } else if (m >= 1.0) {
                     bucketBg = 'bg-gradient-to-b from-lime-600 to-emerald-700 border-lime-300 text-lime-100 font-bold';
                   } else {
-                    bucketBg = 'bg-[#18181b] border-[#27272a] text-zinc-400 font-bold';
+                    bucketBg = 'bg-[#151722] border-[#222536] text-zinc-400 font-bold';
                   }
 
                   if (isHit) {
@@ -1422,7 +1462,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               className={`w-full max-w-sm py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer ${
                 plinkoDropping
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:opacity-95 text-white border-2 border-indigo-300 shadow-indigo-950/90 active:scale-95'
+                  : 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:opacity-95 text-white border-2 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.5)] active:scale-95'
               }`}
             >
               <Flame className={`w-5 h-5 text-amber-300 ${plinkoDropping ? 'animate-spin' : ''}`} />
@@ -1449,8 +1489,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             </div>
 
             {/* Launch Canvas Visual */}
-            <div className="bg-[#09090b] border border-emerald-500/40 rounded-2xl p-8 w-full max-w-md flex flex-col items-center justify-center relative shadow-2xl space-y-4 overflow-hidden">
-              <div className="absolute top-2 left-3 text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+            <div className="bg-[#0d0e15] border border-emerald-500/40 rounded-3xl p-8 w-full max-w-md flex flex-col items-center justify-center relative shadow-[0_0_50px_rgba(16,185,129,0.2)] space-y-4 overflow-hidden">
+              <div className="absolute top-3 left-3 text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/80 border border-emerald-800/80 px-2.5 py-0.5 rounded-full">
                 LIVE MULTIPLIER
               </div>
 
@@ -1458,29 +1498,29 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="h-28 flex flex-col items-center justify-center">
                 {crashState === 'running' ? (
                   <div className="text-center space-y-1 animate-pulse">
-                    <span className="text-5xl block animate-bounce">🚀</span>
+                    <span className="text-6xl block animate-bounce">🚀</span>
                     <span className="text-xs font-mono text-emerald-400 font-bold">بەرزدەبێتەوە...</span>
                   </div>
                 ) : crashState === 'crashed' ? (
                   <div className="text-center space-y-1">
-                    <span className="text-5xl block animate-ping">💥</span>
+                    <span className="text-6xl block animate-ping">💥</span>
                     <span className="text-xs font-mono text-rose-400 font-bold">تەقییەوە! (Crashed)</span>
                   </div>
                 ) : crashState === 'cashed_out' ? (
                   <div className="text-center space-y-1">
-                    <span className="text-5xl block">💰</span>
+                    <span className="text-6xl block">💰</span>
                     <span className="text-xs font-mono text-amber-300 font-bold">قازانج وەرگیرا!</span>
                   </div>
                 ) : (
                   <div className="text-center space-y-1">
-                    <span className="text-5xl block">🚀</span>
+                    <span className="text-6xl block">🚀</span>
                     <span className="text-xs font-mono text-zinc-500">ئامادەیە بۆ فڕین</span>
                   </div>
                 )}
               </div>
 
               {/* Giant Live Multiplier Display */}
-              <div className="text-3xl sm:text-5xl font-mono font-black tracking-tight text-emerald-400">
+              <div className="text-4xl sm:text-6xl font-mono font-black tracking-tight text-emerald-400 drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]">
                 {crashMult.toFixed(2)}x
               </div>
             </div>
@@ -1490,7 +1530,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               {crashState === 'running' ? (
                 <button
                   onClick={cashOutCrash}
-                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:opacity-95 text-white border-2 border-emerald-300 shadow-2xl shadow-emerald-950/90 active:scale-95 animate-pulse flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:opacity-95 text-white border-2 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.5)] active:scale-95 animate-pulse flex flex-col items-center justify-center gap-0.5 cursor-pointer"
                 >
                   <span className="text-base font-bold">💰 وەرگرتنەوەی قازانج (Cash Out)</span>
                   <span className="text-xs font-mono font-normal opacity-90">
@@ -1500,7 +1540,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               ) : (
                 <button
                   onClick={startCrashGame}
-                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:opacity-95 text-white border-2 border-emerald-400 shadow-2xl active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:opacity-95 text-white border-2 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.5)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <TrendingUp className="w-5 h-5 text-amber-300" />
                   <span>دەستپێکردنی ڕاکێت ({betAmount.toLocaleString()} IQD)</span>
@@ -1524,11 +1564,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             </div>
 
             {/* Casino Slot Reel Box */}
-            <div className="bg-[#09090b] border-2 border-amber-500/50 rounded-3xl p-6 w-full max-w-md flex items-center justify-center gap-3 relative shadow-2xl bg-gradient-to-b from-[#18181b] to-[#09090b]">
+            <div className="bg-[#0d0e15] border-2 border-amber-500/50 rounded-3xl p-6 w-full max-w-md flex items-center justify-center gap-3 relative shadow-[0_0_50px_rgba(245,158,11,0.2)] bg-gradient-to-b from-[#181a26] to-[#0d0e15]">
               {slotReels.map((sym, rIdx) => (
                 <div
                   key={rIdx}
-                  className={`w-20 h-24 sm:w-24 sm:h-28 rounded-2xl border-2 bg-[#121215] flex items-center justify-center text-4xl sm:text-5xl shadow-inner transition-all ${
+                  className={`w-20 h-24 sm:w-26 sm:h-30 rounded-2xl border-2 bg-[#12131c] flex items-center justify-center text-4xl sm:text-6xl shadow-inner transition-all ${
                     slotSpinning ? 'border-amber-400 animate-pulse scale-95' : 'border-amber-500/40'
                   }`}
                 >
@@ -1539,11 +1579,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
             {/* Slot Payout Rules */}
             <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-zinc-300 w-full max-w-md">
-              <div className="bg-[#09090b] border border-[#27272a] p-2 rounded-xl text-center">
+              <div className="bg-[#0d0e15] border border-[#1f2230] p-2.5 rounded-2xl text-center">
                 <strong className="text-amber-400 block">🌟 ۳ هێمای هاوشێوە:</strong>
                 <span>۲٥x قازانج (Jackpot)</span>
               </div>
-              <div className="bg-[#09090b] border border-[#27272a] p-2 rounded-xl text-center">
+              <div className="bg-[#0d0e15] border border-[#1f2230] p-2.5 rounded-2xl text-center">
                 <strong className="text-indigo-400 block">💎 ۲ هێمای هاوشێوە:</strong>
                 <span>۱.٥x قازانج</span>
               </div>
@@ -1555,7 +1595,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               className={`w-full max-w-sm py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-2xl transition-all cursor-pointer ${
                 slotSpinning
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:opacity-95 text-zinc-950 border-2 border-amber-200 shadow-amber-950/90 active:scale-95'
+                  : 'bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:opacity-95 text-zinc-950 border-2 border-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95'
               }`}
             >
               <Trophy className="w-5 h-5 text-zinc-950 fill-zinc-950" />
@@ -1566,18 +1606,18 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
         {/* RESULT SUMMARY BANNER */}
         {gameResult && (
-          <div className={`w-full mt-6 p-4 rounded-xl border flex items-center justify-between gap-3 text-xs font-mono animate-fade-in ${
+          <div className={`w-full mt-6 p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs font-mono animate-fade-in ${
             gameResult.isWin
-              ? 'bg-emerald-950/80 border-emerald-500 text-emerald-300'
+              ? 'bg-emerald-950/90 border-emerald-500 text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
               : gameResult.profit === 0
-              ? 'bg-amber-950/80 border-amber-500 text-amber-300'
-              : 'bg-rose-950/80 border-rose-500 text-rose-300'
+              ? 'bg-amber-950/90 border-amber-500 text-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
+              : 'bg-rose-950/90 border-rose-500 text-rose-300 shadow-[0_0_30px_rgba(225,29,72,0.3)]'
           }`}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {gameResult.isWin ? (
-                <TrendingUp className="w-5 h-5 text-emerald-400 shrink-0" />
+                <TrendingUp className="w-6 h-6 text-emerald-400 shrink-0" />
               ) : (
-                <TrendingDown className="w-5 h-5 text-rose-400 shrink-0" />
+                <TrendingDown className="w-6 h-6 text-rose-400 shrink-0" />
               )}
               <div>
                 <span className="font-bold text-sm block">
@@ -1589,35 +1629,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </div>
             </div>
 
-            <div className="text-left font-black text-base shrink-0">
+            <div className="text-left font-black text-base sm:text-lg shrink-0">
               {gameResult.profit >= 0 ? `+${gameResult.profit.toLocaleString()} IQD` : `${gameResult.profit.toLocaleString()} IQD`}
             </div>
           </div>
-        )}
-      </div>
-
-      {/* USER ACCOUNT BALANCE DISPLAY Directly Under Games Area */}
-      <div className="bg-gradient-to-r from-[#0d1c15] via-[#09090b] to-[#121215] border border-emerald-500/40 rounded-xl p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-emerald-500/20 border border-emerald-500/40 rounded-xl text-emerald-400">
-            <Wallet className="w-6 h-6 animate-pulse" />
-          </div>
-          <div className="text-right">
-            <div className="text-xs text-zinc-400 font-medium">باڵانسی ڕاستەوخۆی ئەکاونتەکەت:</div>
-            <div className="text-xl font-mono font-black text-emerald-400">
-              {user.balance.toLocaleString()} IQD
-            </div>
-          </div>
-        </div>
-
-        {onRequestDeposit && (
-          <button
-            onClick={onRequestDeposit}
-            className="w-full sm:w-auto py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-colors border border-emerald-400/40 shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Wallet className="w-4 h-4 text-emerald-200" />
-            <span>داخلکردنی پارە (FIB)</span>
-          </button>
         )}
       </div>
     </div>
