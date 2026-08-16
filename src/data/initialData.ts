@@ -1,10 +1,10 @@
 import { TradingSignal, AppSettings } from '../types';
 
 export const INITIAL_SETTINGS: AppSettings = {
-  fibNumber: '07512189730',
+  usdt trc20: '',TNxFn1smwabHz8PREquhcChZiQNg8uGXxm
   clickReward: 150,
   adminUser: 'admin',
-  adminPass: 'hemn12345@67',
+  adminPass: 'Hemn12345@',
   adminVaultBalance: 0
 };
 
